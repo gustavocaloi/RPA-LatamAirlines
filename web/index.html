@@ -92,7 +92,7 @@ body {
 
     .filtros {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
       gap: 12px;
       align-items: end;
       padding: 14px;
@@ -103,7 +103,8 @@ body {
 
     label { display: grid; gap: 6px; }
 
-    label span {
+    label > span,
+    .campo-rotulo {
       color: var(--muted);
       font-size: 12px;
       font-weight: 700;
@@ -120,6 +121,75 @@ body {
       border-radius: 10px;
       background: white;
       padding: 0 12px;
+    }
+
+    .combo {
+      position: relative;
+      display: grid;
+      gap: 6px;
+    }
+
+    .combo-trigger {
+      width: 100%;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      padding: 0 12px;
+      text-align: left;
+    }
+
+    .combo-trigger::after {
+      content: "";
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--muted);
+      flex: none;
+    }
+
+    .combo-trigger[aria-expanded="true"]::after {
+      transform: rotate(180deg);
+    }
+
+    .combo-painel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: grid;
+      gap: 2px;
+      padding: 8px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(30, 26, 22, 0.12);
+    }
+
+    .combo-painel[hidden] { display: none; }
+
+    .combo-opcao {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .combo-opcao:hover { background: var(--teal-soft); }
+
+    .combo-opcao input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--teal);
     }
 
     .acoes { display: flex; gap: 8px; }
@@ -302,6 +372,11 @@ body {
       border: 0;
     }
 
+    @media (max-width: 1100px) {
+      .filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .acoes { grid-column: 1 / -1; }
+    }
+
     @media (max-width: 900px) {
       .filtros { grid-template-columns: 1fr 1fr; }
       .acoes { grid-column: 1 / -1; }
@@ -351,6 +426,37 @@ body {
         <span>Até</span>
         <input id="data-ate" name="data_ate" type="date">
       </label>
+      <div class="combo" id="situacao-combo">
+        <span class="campo-rotulo" id="situacao-rotulo">Situação</span>
+        <button
+          id="situacao-trigger"
+          class="combo-trigger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="situacao-painel"
+          aria-labelledby="situacao-rotulo situacao-resumo"
+        >
+          <span id="situacao-resumo">Todas</span>
+        </button>
+        <div id="situacao-painel" class="combo-painel" role="group" aria-labelledby="situacao-rotulo" hidden>
+          <label class="combo-opcao">
+            <input type="checkbox" name="situacao" value="excelente" checked>
+            <span>Excelente</span>
+          </label>
+          <label class="combo-opcao">
+            <input type="checkbox" name="situacao" value="bom" checked>
+            <span>Bom</span>
+          </label>
+          <label class="combo-opcao">
+            <input type="checkbox" name="situacao" value="acima" checked>
+            <span>Acima do bom</span>
+          </label>
+          <label class="combo-opcao">
+            <input type="checkbox" name="situacao" value="evitar" checked>
+            <span>Evitar</span>
+          </label>
+        </div>
+      </div>
       <div class="acoes">
         <button id="consultar" class="primary" type="submit">Consultar</button>
         <button id="limpar" class="ghost" type="button">Limpar</button>
@@ -393,11 +499,17 @@ body {
       evitar: "Evitar",
     };
 
+    const SITUACOES = ["excelente", "bom", "acima", "evitar"];
+
     const form = document.querySelector("#filtros");
     const origemSelect = document.querySelector("#origem");
     const destinoSelect = document.querySelector("#destino");
     const dataDeInput = document.querySelector("#data-de");
     const dataAteInput = document.querySelector("#data-ate");
+    const situacaoTrigger = document.querySelector("#situacao-trigger");
+    const situacaoPainel = document.querySelector("#situacao-painel");
+    const situacaoResumo = document.querySelector("#situacao-resumo");
+    const situacaoChecks = [...document.querySelectorAll('input[name="situacao"]')];
     const consultarButton = document.querySelector("#consultar");
     const limparButton = document.querySelector("#limpar");
     const fonte = document.querySelector("#fonte");
@@ -702,6 +814,29 @@ async function alternar(trecho) {
       erro.textContent = mensagem || "";
     }
 
+    function situacoesSelecionadas() {
+      return situacaoChecks.filter((item) => item.checked).map((item) => item.value);
+    }
+
+    function atualizarResumoSituacao() {
+      const selecionadas = situacoesSelecionadas();
+      if (!selecionadas.length || selecionadas.length === SITUACOES.length) {
+        situacaoResumo.textContent = "Todas";
+        return;
+      }
+      situacaoResumo.textContent = selecionadas.map((codigo) => SITUACAO[codigo]).join(", ");
+    }
+
+    function marcarTodasSituacoes() {
+      for (const check of situacaoChecks) check.checked = true;
+      atualizarResumoSituacao();
+    }
+
+    function abrirSituacao(aberto) {
+      situacaoPainel.hidden = !aberto;
+      situacaoTrigger.setAttribute("aria-expanded", aberto ? "true" : "false");
+    }
+
     function descreverRecorte() {
       const partes = [];
       if (origemSelect.value || destinoSelect.value) {
@@ -712,6 +847,10 @@ async function alternar(trecho) {
         const ate = dataAteInput.value ? formatIsoDate(dataAteInput.value) : "o fim";
         partes.push(`voo de ${de} até ${ate}`);
       }
+      const selecionadas = situacoesSelecionadas();
+      if (selecionadas.length && selecionadas.length < SITUACOES.length) {
+        partes.push(`situação: ${selecionadas.map((codigo) => SITUACAO[codigo]).join(", ")}`);
+      }
       return partes.length ? partes.join(" · ") : "Todos os trechos gravados no CSV";
     }
 
@@ -721,6 +860,10 @@ async function alternar(trecho) {
       if (destinoSelect.value) busca.set("destino", destinoSelect.value);
       if (dataDeInput.value) busca.set("data_de", dataDeInput.value);
       if (dataAteInput.value) busca.set("data_ate", dataAteInput.value);
+      const selecionadas = situacoesSelecionadas();
+      if (selecionadas.length && selecionadas.length < SITUACOES.length) {
+        for (const situacao of selecionadas) busca.append("situacao", situacao);
+      }
       return busca;
     }
 
@@ -781,14 +924,39 @@ async function alternar(trecho) {
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      abrirSituacao(false);
       consultar();
     });
-    form.addEventListener("change", () => consultar());
+    form.addEventListener("change", (event) => {
+      if (event.target && event.target.name === "situacao") {
+        if (!situacoesSelecionadas().length) {
+          event.target.checked = true;
+          atualizarResumoSituacao();
+          mostrarErro("Selecione ao menos uma situação.");
+          return;
+        }
+        mostrarErro("");
+        atualizarResumoSituacao();
+      }
+      consultar();
+    });
+    situacaoTrigger.addEventListener("click", () => {
+      abrirSituacao(situacaoPainel.hidden);
+    });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest("#situacao-combo")) abrirSituacao(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") abrirSituacao(false);
+    });
     limparButton.addEventListener("click", () => {
       form.reset();
+      marcarTodasSituacoes();
+      abrirSituacao(false);
       consultar();
     });
 
+    atualizarResumoSituacao();
     atualizarIndicadorOrdem();
     consultar();
   </script>

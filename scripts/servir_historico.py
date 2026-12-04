@@ -51,6 +51,9 @@ def parse_query_date(value: str, campo: str) -> date | None:
         raise ValueError(f"{campo} inválida. Use o formato AAAA-MM-DD.") from exc
 
 
+SITUACOES_VALIDAS = ("excelente", "bom", "acima", "evitar")
+
+
 def classificar(preco: float, excelente: float, bom: float, evitar: float) -> str:
     if preco <= excelente:
         return "excelente"
@@ -59,6 +62,32 @@ def classificar(preco: float, excelente: float, bom: float, evitar: float) -> st
     if preco > evitar:
         return "evitar"
     return "acima"
+
+
+def parse_situacoes(params: dict[str, list[str]]) -> set[str] | None:
+    """Retorna o conjunto filtrado, ou None quando todas devem ser aceitas."""
+    valores: list[str] = []
+    for bruto in params.get("situacao") or []:
+        for parte in bruto.split(","):
+            codigo = parte.strip().lower()
+            if codigo:
+                valores.append(codigo)
+
+    if not valores:
+        return None
+
+    invalidas = sorted({valor for valor in valores if valor not in SITUACOES_VALIDAS})
+    if invalidas:
+        raise ValueError(
+            "Situação inválida: "
+            + ", ".join(invalidas)
+            + ". Use excelente, bom, acima ou evitar."
+        )
+
+    selecionadas = set(valores)
+    if selecionadas == set(SITUACOES_VALIDAS):
+        return None
+    return selecionadas
 
 
 def dinheiro(valor: float) -> float:
@@ -144,6 +173,7 @@ def build_payload(
     destino: str,
     data_de: date | None,
     data_ate: date | None,
+    situacoes: set[str] | None = None,
     incluir_observacoes: bool = False,
 ) -> dict[str, Any]:
     datas = [parse_flight_date(row.data_voo).date() for row in rows]
@@ -170,6 +200,8 @@ def build_payload(
         )
         for chave, serie in grupos.items()
     ]
+    if situacoes is not None:
+        trechos = [item for item in trechos if item["situacao"] in situacoes]
     trechos.sort(key=lambda item: (item["data_voo"], item["origem"], item["destino"]))
 
     quedas = [item["variacao"] for item in trechos if item["variacao"] is not None and item["variacao"] < 0]
@@ -196,6 +228,7 @@ def montar_resposta(csv_path: Path, params: dict[str, list[str]]) -> dict[str, A
     destino = codigo_aeroporto(primeiro(params, "destino"))
     data_de = parse_query_date(primeiro(params, "data_de"), "Data inicial")
     data_ate = parse_query_date(primeiro(params, "data_ate"), "Data final")
+    situacoes = parse_situacoes(params)
     if data_de and data_ate and data_de > data_ate:
         raise ValueError("A data inicial é posterior à data final.")
 
@@ -206,6 +239,7 @@ def montar_resposta(csv_path: Path, params: dict[str, list[str]]) -> dict[str, A
         destino=destino,
         data_de=data_de,
         data_ate=data_ate,
+        situacoes=situacoes,
         incluir_observacoes=primeiro(params, "historico") == "1",
     )
     payload["arquivo"] = csv_path.name
