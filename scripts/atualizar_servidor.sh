@@ -9,7 +9,8 @@ GIT_REMOTE="${GIT_REMOTE:-origin}"
 GIT_BRANCH="${GIT_BRANCH:-main}"
 HISTORICO_IMAGE="${HISTORICO_IMAGE:-busca-aereo-historico:latest}"
 HISTORICO_DOCKERFILE="${HISTORICO_DOCKERFILE:-Dockerfile.historico}"
-# Filtro do nome do servico Swarm/Portainer. Ex.: historico ou RPA-LatamAirlines_historico
+# Substring do nome do servico Swarm/Portainer.
+# No Portainer costuma ser algo como rpa-latamairlines_historico.
 HISTORICO_SERVICE_FILTER="${HISTORICO_SERVICE_FILTER:-historico}"
 FORCE_REBUILD="${FORCE_REBUILD:-0}"
 
@@ -52,24 +53,29 @@ fi
 log "Build da imagem ${HISTORICO_IMAGE}"
 docker build -t "${HISTORICO_IMAGE}" -f "${HISTORICO_DOCKERFILE}" "${PROJECT_DIR}"
 
-SERVICE_IDS="$(docker service ls -q --filter "name=${HISTORICO_SERVICE_FILTER}" || true)"
-SERVICE_COUNT="$(printf '%s\n' "${SERVICE_IDS}" | sed '/^$/d' | wc -l | tr -d ' ')"
+# docker service ls --filter name=... usa prefixo; aqui buscamos substring.
+mapfile -t MATCHED_SERVICES < <(
+  docker service ls --format '{{.ID}} {{.Name}}' \
+    | awk -v needle="${HISTORICO_SERVICE_FILTER}" 'index($2, needle) { print $1 " " $2 }'
+)
+SERVICE_COUNT="${#MATCHED_SERVICES[@]}"
 
 if [[ "${SERVICE_COUNT}" -eq 0 ]]; then
-  log "Nenhum servico Swarm encontrado com filtro name=${HISTORICO_SERVICE_FILTER}."
+  log "Nenhum servico Swarm contendo '${HISTORICO_SERVICE_FILTER}' no nome."
   log "Imagem pronta; faca o deploy/update no Portainer se ainda nao existir stack."
+  docker service ls
   exit 0
 fi
 
 if [[ "${SERVICE_COUNT}" -gt 1 ]]; then
-  log "Mais de um servico bateu no filtro name=${HISTORICO_SERVICE_FILTER}:"
-  docker service ls --filter "name=${HISTORICO_SERVICE_FILTER}"
-  log "Defina HISTORICO_SERVICE_FILTER com o nome exato e rode de novo."
+  log "Mais de um servico bateu no filtro '${HISTORICO_SERVICE_FILTER}':"
+  printf '  %s\n' "${MATCHED_SERVICES[@]}"
+  log "Defina HISTORICO_SERVICE_FILTER com um trecho unico do nome e rode de novo."
   exit 1
 fi
 
-SERVICE_ID="$(printf '%s\n' "${SERVICE_IDS}" | sed '/^$/d' | head -n1)"
-SERVICE_NAME="$(docker service inspect --format '{{.Spec.Name}}' "${SERVICE_ID}")"
+SERVICE_ID="${MATCHED_SERVICES[0]%% *}"
+SERVICE_NAME="${MATCHED_SERVICES[0]#* }"
 log "Atualizando servico ${SERVICE_NAME} com ${HISTORICO_IMAGE}"
 docker service update --force --image "${HISTORICO_IMAGE}" "${SERVICE_ID}"
 log "Concluido."

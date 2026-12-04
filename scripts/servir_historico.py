@@ -23,8 +23,15 @@ from resumir_resultado import ResultRow, load_rows, parse_flight_date
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-PAGE_PATH = ROOT_DIR / "web" / "index.html"
+WEB_DIR = ROOT_DIR / "web"
+PAGE_PATH = WEB_DIR / "index.html"
 DEFAULT_CSV = Path(os.getenv("OUTPUT_CSV", ROOT_DIR / "resultado_voos.csv"))
+STATIC_FILES = {
+    "/favicon.ico": ("favicon.png", "image/png"),
+    "/favicon.png": ("favicon.png", "image/png"),
+    "/favicon.svg": ("favicon.svg", "image/svg+xml"),
+    "/apple-touch-icon.png": ("apple-touch-icon.png", "image/png"),
+}
 
 
 def primeiro(params: dict[str, list[str]], chave: str) -> str:
@@ -255,6 +262,7 @@ def montar_resposta(csv_path: Path, params: dict[str, list[str]]) -> dict[str, A
 class HistoryHandler(BaseHTTPRequestHandler):
     csv_path = DEFAULT_CSV
     page_path = PAGE_PATH
+    web_dir = WEB_DIR
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
@@ -262,9 +270,10 @@ class HistoryHandler(BaseHTTPRequestHandler):
             if parsed.path in ("/", "/index.html"):
                 self._arquivo(self.page_path, "text/html; charset=utf-8")
                 return
-            if parsed.path == "/favicon.ico":
-                self.send_response(204)
-                self.end_headers()
+            static = STATIC_FILES.get(parsed.path)
+            if static is not None:
+                nome, content_type = static
+                self._arquivo(self.web_dir / nome, content_type)
                 return
             if parsed.path == "/api/historico":
                 payload = montar_resposta(self.csv_path, parse_qs(parsed.query))
