@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histórico de voos</title>
+  <style>
+    :root {
+      --bg: #f4f0e8;
+      --paper: #fffdf9;
+      --ink: #1e1a16;
+      --muted: #6f675e;
+      --line: #e4dcd0;
+      --teal: #0e6b62;
+      --teal-dark: #0b564f;
+      --teal-soft: #e5f3f0;
+      --green: #067647;
+      --green-soft: #e7f6ee;
+      --red: #b42318;
+      --red-soft: #fdecea;
+      --amber: #b54708;
+      --amber-soft: #fef4e6;
+    }
+
+    * { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+      color: var(--ink);
+      border-top: 4px solid var(--teal);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+.page {
+  width: min(1120px, calc(100% - 32px));
+  height: 100%;
+  margin: 0 auto;
+  padding: 28px 0 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      font-size: clamp(34px, 4vw, 52px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+    }
+
+    .lede {
+      max-width: 560px;
+      margin: 10px 0 0;
+      color: var(--muted);
+    }
+
+.fonte {
+  display: grid;
+  gap: 2px;
+  max-width: 320px;
+  margin: 0;
+  color: var(--muted);
+  text-align: right;
+  font-size: 13px;
+}
+
+.fonte span { display: block; }
+
+    .filtros {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: 12px;
+      align-items: end;
+      padding: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    label { display: grid; gap: 6px; }
+
+    label span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    select, input, button { font: inherit; color: inherit; }
+
+    select, input[type="date"] {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      padding: 0 12px;
+    }
+
+    .acoes { display: flex; gap: 8px; }
+
+    button {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .primary {
+      border: 0;
+      background: var(--teal);
+      color: white;
+      font-weight: 700;
+    }
+
+    .primary:hover { background: var(--teal-dark); }
+
+    .ghost, .ver {
+      border: 1px solid var(--line);
+      background: white;
+    }
+
+    .ghost:hover, .ver:hover { background: #f6f1e8; }
+
+    button:disabled { opacity: 0.6; cursor: wait; }
+
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    .erro {
+      margin: 12px 0 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0 8px;
+    }
+
+    .stats article {
+      padding: 14px 16px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .stat-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat-value {
+      margin: 6px 0 0;
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      font-size: clamp(22px, 2vw, 30px);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    .stat-value.excelente, .preco.excelente, .delta-down, .spark.down { color: var(--green); }
+    .stat-value.bom, .preco.bom { color: var(--teal); }
+    .stat-value.acima, .preco.acima { color: var(--amber); }
+    .stat-value.evitar, .preco.evitar, .delta-up, .spark.up { color: var(--red); }
+    .delta-flat, .delta-none, .spark.flat { color: var(--muted); }
+
+    .recorte {
+      min-height: 1.2em;
+      margin: 8px 2px 12px;
+      color: var(--muted);
+    }
+
+.table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+    table { width: 100%; border-collapse: collapse; }
+
+    #tabela { min-width: 860px; }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #fffdf9;
+      box-shadow: inset 0 -1px 0 var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    th button {
+      all: unset;
+      display: block;
+      width: 100%;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    th.num button { text-align: right; }
+
+    th button[data-dir="asc"]::after { content: " ↑"; }
+    th button[data-dir="desc"]::after { content: " ↓"; }
+
+    tbody tr.linha:hover td { background: #fbf8f3; }
+
+    .rota { font-weight: 700; letter-spacing: 0.02em; }
+    .nowrap { white-space: nowrap; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.excelente { background: var(--green-soft); color: var(--green); }
+    .badge.bom { background: var(--teal-soft); color: var(--teal); }
+    .badge.acima { background: var(--amber-soft); color: var(--amber); }
+    .badge.evitar { background: var(--red-soft); color: var(--red); }
+
+    .spark { display: block; width: 88px; height: 28px; }
+    .spark polyline {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .spark circle { fill: currentColor; }
+
+    .ver {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .ver[aria-expanded="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: white;
+    }
+
+    .ver[aria-expanded="true"]:hover { background: black; }
+
+    tr.detalhe td { padding: 0; background: #f7f3ec; }
+
+    .painel { padding: 16px 18px 18px; }
+
+    .painel-topo p { margin: 0 0 4px; color: var(--muted); }
+    .painel-topo p:first-child { color: var(--ink); font-weight: 700; }
+
+    .history-scroll { max-height: 320px; overflow: auto; margin-top: 12px; }
+
+.painel table { width: 100%; min-width: 0; table-layout: fixed; }
+.painel th:nth-child(1),
+.painel td:nth-child(1) { width: 32%; }
+.painel th:nth-child(2),
+.painel td:nth-child(2),
+.painel th:nth-child(3),
+.painel td:nth-child(3) { width: 22%; text-align: right; }
+.painel th:nth-child(4),
+.painel td:nth-child(4) { width: 24%; }
+
+    .vazio {
+      padding: 28px 16px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    @media (max-width: 900px) {
+      .filtros { grid-template-columns: 1fr 1fr; }
+      .acoes { grid-column: 1 / -1; }
+    }
+
+@media (max-width: 720px) {
+  body { height: auto; overflow: auto; }
+  .page { height: auto; overflow: visible; }
+  header { flex-direction: column; align-items: start; }
+  .fonte { text-align: left; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .filtros { grid-template-columns: 1fr; }
+  .col-optional { display: none; }
+  #tabela { min-width: 640px; }
+  .table-wrap { max-height: none; overflow: auto; }
+}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <p class="eyebrow">Tarifas analisadas</p>
+        <h1>Histórico de voos</h1>
+        <p class="lede">Cada consulta relê o CSV de resultados e mostra como o preço de cada trecho mudou entre as análises.</p>
+      </div>
+      <p id="fonte" class="fonte">Lendo o arquivo…</p>
+    </header>
+
+    <form id="filtros" class="filtros">
+      <label>
+        <span>Origem</span>
+        <select id="origem" name="origem">
+          <option value="">Todas</option>
+        </select>
+      </label>
+      <label>
+        <span>Destino</span>
+        <select id="destino" name="destino">
+          <option value="">Todos</option>
+        </select>
+      </label>
+      <label>
+        <span>Data do voo, de</span>
+        <input id="data-de" name="data_de" type="date">
+      </label>
+      <label>
+        <span>Até</span>
+        <input id="data-ate" name="data_ate" type="date">
+      </label>
+      <div class="acoes">
+        <button id="consultar" class="primary" type="submit">Consultar</button>
+        <button id="limpar" class="ghost" type="button">Limpar</button>
+      </div>
+    </form>
+
+    <p id="erro" class="erro" role="alert" hidden></p>
+
+    <section class="stats" aria-live="polite">
+      <article>
+        <p class="stat-label">Trechos</p>
+        <p id="stat-trechos" class="stat-value">—</p>
+      </article>
+      <article>
+        <p class="stat-label">Observações</p>
+        <p id="stat-observacoes" class="stat-value">—</p>
+      </article>
+      <article>
+        <p class="stat-label">Menor preço</p>
+        <p id="stat-menor" class="stat-value">—</p>
+      </article>
+      <article title="Maior redução entre as duas últimas análises do trecho">
+        <p class="stat-label">Maior queda</p>
+        <p id="stat-queda" class="stat-value">—</p>
+      </article>
+    </section>
+
+    <p id="recorte" class="recorte"></p>
+
+    <div class="table-wrap">
+      <table id="tabela">
+        <thead>
+          <tr>
+            <th aria-sort="ascending" scope="col"><button type="button" data-sort="data">Data</button></th>
+            <th aria-sort="none" scope="col"><button type="button" data-sort="rota">Rota</button></th>
+            <th class="col-optional" scope="col">Histórico</th>
+            <th class="num" aria-sort="none" scope="col"><button type="button" data-sort="preco">Último preço</button></th>
+            <th class="num" aria-sort="none" scope="col"><button type="button" data-sort="variacao" title="Diferença para a análise anterior deste trecho">Variação</button></th>
+            <th class="num col-optional" aria-sort="none" scope="col"><button type="button" data-sort="minimo">Mínimo</button></th>
+            <th class="num col-optional" aria-sort="none" scope="col"><button type="button" data-sort="maximo">Máximo</button></th>
+            <th class="num" aria-sort="none" scope="col"><button type="button" data-sort="consultas">Consultas</button></th>
+            <th scope="col">Situação</th>
+            <th scope="col"><span class="sr">Detalhe</span></th>
+          </tr>
+        </thead>
+        <tbody id="linhas">
+          <tr><td class="vazio" colspan="10">Lendo o CSV…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <noscript>Esta página precisa de JavaScript para consultar o CSV.</noscript>
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const SITUACAO = {
+      excelente: "Excelente",
+      bom: "Bom",
+      acima: "Acima do bom",
+      evitar: "Evitar",
+    };
+
+    const form = document.querySelector("#filtros");
+    const origemSelect = document.querySelector("#origem");
+    const destinoSelect = document.querySelector("#destino");
+    const dataDeInput = document.querySelector("#data-de");
+    const dataAteInput = document.querySelector("#data-ate");
+    const consultarButton = document.querySelector("#consultar");
+    const limparButton = document.querySelector("#limpar");
+    const fonte = document.querySelector("#fonte");
+    const erro = document.querySelector("#erro");
+    const recorte = document.querySelector("#recorte");
+    const corpo = document.querySelector("#linhas");
+    const tabela = document.querySelector("#tabela");
+    const statTrechos = document.querySelector("#stat-trechos");
+    const statObservacoes = document.querySelector("#stat-observacoes");
+    const statMenor = document.querySelector("#stat-menor");
+    const statQueda = document.querySelector("#stat-queda");
+
+    const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const inteiro = new Intl.NumberFormat("pt-BR");
+    const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+
+    let trechos = [];
+    let ordem = { chave: "data", direcao: "asc" };
+    const abertos = new Set();
+    let pedido = 0;
+
+    function formatMoney(valor) {
+      return money.format(valor);
+    }
+
+    function formatDelta(valor) {
+      if (valor == null) return "—";
+      if (valor === 0) return "Igual";
+      const sinal = valor > 0 ? "+" : "−";
+      return `${sinal}${formatMoney(Math.abs(valor))}`;
+    }
+
+    function formatIsoDate(iso) {
+      if (!iso) return "";
+      const [ano, mes, dia] = iso.split("-");
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function chaveTrecho(trecho) {
+      return `${trecho.origem}|${trecho.destino}|${trecho.data_voo}`;
+    }
+
+    function classeDelta(valor) {
+      if (valor == null) return "none";
+      if (valor > 0) return "up";
+      if (valor < 0) return "down";
+      return "flat";
+    }
+
+    function criarSpark(precos) {
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("viewBox", "0 0 88 28");
+      svg.setAttribute("aria-hidden", "true");
+      svg.classList.add("spark");
+      if (!precos.length) return svg;
+
+      const minimo = Math.min(...precos);
+      const maximo = Math.max(...precos);
+      const amplitude = maximo - minimo || 1;
+      const pontos = precos.map((preco, indice) => {
+        const x = precos.length === 1 ? 44 : 2 + (indice / (precos.length - 1)) * 84;
+        const y = 24 - ((preco - minimo) / amplitude) * 20;
+        return [x, y];
+      });
+
+      const linha = document.createElementNS(SVG_NS, "polyline");
+      linha.setAttribute("points", pontos.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "));
+      const ultimo = pontos[pontos.length - 1];
+      const circulo = document.createElementNS(SVG_NS, "circle");
+      circulo.setAttribute("cx", ultimo[0].toFixed(1));
+      circulo.setAttribute("cy", ultimo[1].toFixed(1));
+      circulo.setAttribute("r", "2.4");
+
+      const tendencia = precos[precos.length - 1] - precos[0];
+      svg.classList.add(tendencia < 0 ? "down" : tendencia > 0 ? "up" : "flat");
+      svg.append(linha, circulo);
+      return svg;
+    }
+
+    function celula(texto, classe) {
+      const td = document.createElement("td");
+      if (classe) td.className = classe;
+      td.textContent = texto;
+      return td;
+    }
+
+    function celulaDelta(valor) {
+      const td = document.createElement("td");
+      td.className = `num nowrap delta delta-${classeDelta(valor)}`;
+      td.textContent = formatDelta(valor);
+      if (valor == null) td.title = "Ainda não há análise anterior";
+      return td;
+    }
+
+    function celulaBadge(situacao) {
+      const td = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = `badge ${situacao}`;
+      badge.textContent = SITUACAO[situacao] || situacao;
+      td.append(badge);
+      return td;
+    }
+
+    function criarLinha(trecho) {
+      const tr = document.createElement("tr");
+      tr.className = "linha";
+      const aberto = abertos.has(chaveTrecho(trecho));
+
+      const historico = document.createElement("td");
+      historico.className = "col-optional";
+      historico.append(criarSpark(trecho.precos));
+
+      const botaoCelula = document.createElement("td");
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "ver";
+      botao.textContent = aberto ? "Fechar" : "Abrir";
+      botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+      botao.setAttribute(
+        "aria-label",
+        `${aberto ? "Fechar" : "Abrir"} histórico de ${trecho.origem} para ${trecho.destino} em ${trecho.data_voo_label}`
+      );
+      botao.addEventListener("click", () => alternar(trecho));
+      botaoCelula.append(botao);
+
+      tr.append(
+        celula(trecho.data_voo_label, "nowrap"),
+        celula(`${trecho.origem} → ${trecho.destino}`, "rota nowrap"),
+        historico,
+        celula(formatMoney(trecho.ultimo_preco), `num nowrap preco ${trecho.situacao}`),
+        celulaDelta(trecho.variacao),
+        celula(formatMoney(trecho.minimo), "num nowrap col-optional"),
+        celula(formatMoney(trecho.maximo), "num nowrap col-optional"),
+        celula(inteiro.format(trecho.consultas), "num"),
+        celulaBadge(trecho.situacao),
+        botaoCelula
+      );
+      return tr;
+    }
+
+    function criarPainel(trecho) {
+      const painel = document.createElement("div");
+      painel.className = "painel";
+      const topo = document.createElement("div");
+      topo.className = "painel-topo";
+      const primeira = trecho.observacoes[0];
+      const ultima = trecho.observacoes[trecho.observacoes.length - 1];
+
+      const evolucao = document.createElement("p");
+      evolucao.textContent = trecho.observacoes.length === 1
+        ? `Uma análise em ${primeira.processado_em_label}: ${formatMoney(primeira.menor_preco)}.`
+        : `De ${formatMoney(primeira.menor_preco)} em ${primeira.processado_em_label} para ${formatMoney(ultima.menor_preco)} em ${ultima.processado_em_label}.`;
+
+      const alvos = document.createElement("p");
+      alvos.textContent = `Excelente até ${formatMoney(trecho.preco_alvo_excelente)} · Bom até ${formatMoney(trecho.preco_alvo_bom)} · Evitar acima de ${formatMoney(trecho.preco_alvo_evitar)}`;
+
+      const extremos = document.createElement("p");
+      extremos.textContent = `Menor preço ${formatMoney(trecho.minimo)} em ${trecho.minimo_em} · Maior preço ${formatMoney(trecho.maximo)} em ${trecho.maximo_em}`;
+      topo.append(evolucao, alvos, extremos);
+
+      const scroll = document.createElement("div");
+      scroll.className = "history-scroll";
+      const tabelaInterna = document.createElement("table");
+      const cabecalhoLinha = document.createElement("tr");
+      for (const titulo of ["Análise", "Preço", "Variação", "Situação"]) {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = titulo;
+        cabecalhoLinha.append(th);
+      }
+      const thead = document.createElement("thead");
+      thead.append(cabecalhoLinha);
+      const tbody = document.createElement("tbody");
+
+      for (const observacao of trecho.observacoes) {
+        const linha = document.createElement("tr");
+        const analise = celula(observacao.processado_em_label, "nowrap");
+        analise.title = observacao.codigo_consulta;
+        const preco = celula(formatMoney(observacao.menor_preco), "num nowrap");
+        linha.append(analise, preco, celulaDelta(observacao.variacao), celulaBadge(observacao.situacao));
+        tbody.append(linha);
+      }
+
+      tabelaInterna.append(thead, tbody);
+      scroll.append(tabelaInterna);
+      painel.append(topo, scroll);
+      return painel;
+    }
+
+    function criarDetalhe(trecho) {
+      const tr = document.createElement("tr");
+      tr.className = "detalhe";
+      const td = document.createElement("td");
+      td.colSpan = 10;
+      td.append(criarPainel(trecho));
+      tr.append(td);
+      return tr;
+    }
+
+    function comparar(a, b) {
+      const valor = (trecho) => {
+        if (ordem.chave === "data") return trecho.data_voo;
+        if (ordem.chave === "rota") return `${trecho.origem}-${trecho.destino}`;
+        if (ordem.chave === "preco") return trecho.ultimo_preco;
+        if (ordem.chave === "variacao") return trecho.variacao;
+        if (ordem.chave === "minimo") return trecho.minimo;
+        if (ordem.chave === "maximo") return trecho.maximo;
+        return trecho.consultas;
+      };
+      const esquerda = valor(a);
+      const direita = valor(b);
+      if (esquerda == null && direita == null) return a.data_voo.localeCompare(b.data_voo);
+      if (esquerda == null) return 1;
+      if (direita == null) return -1;
+      const resultado = typeof esquerda === "string" ? esquerda.localeCompare(direita) : esquerda - direita;
+      if (resultado === 0) return a.data_voo.localeCompare(b.data_voo) || a.origem.localeCompare(b.origem);
+      return ordem.direcao === "asc" ? resultado : -resultado;
+    }
+
+    function renderizar() {
+      const fragmento = document.createDocumentFragment();
+      const ordenados = [...trechos].sort(comparar);
+      if (!ordenados.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 10;
+        td.className = "vazio";
+        td.textContent = "Nenhum trecho encontrado com esses filtros.";
+        tr.append(td);
+        fragmento.append(tr);
+      } else {
+        for (const trecho of ordenados) {
+          fragmento.append(criarLinha(trecho));
+          if (abertos.has(chaveTrecho(trecho))) fragmento.append(criarDetalhe(trecho));
+        }
+      }
+      corpo.replaceChildren(fragmento);
+    }
+
+async function alternar(trecho) {
+  const chave = chaveTrecho(trecho);
+  if (abertos.has(chave)) {
+    abertos.delete(chave);
+    renderizar();
+    return;
+  }
+
+  const geracao = pedido;
+  try {
+    if (!trecho.observacoes) {
+      const busca = new URLSearchParams({
+        origem: trecho.origem,
+        destino: trecho.destino,
+        data_de: trecho.data_voo,
+        data_ate: trecho.data_voo,
+        historico: "1",
+      });
+      const resposta = await fetch(`/api/historico?${busca}`, { cache: "no-store" });
+      const payload = await resposta.json();
+      if (!resposta.ok) throw new Error(payload.erro || "Falha ao ler o histórico do trecho.");
+      if (geracao !== pedido) return;
+      trecho.observacoes = payload.trechos[0]?.observacoes || [];
+    }
+    if (geracao !== pedido) return;
+    abertos.add(chave);
+    renderizar();
+  } catch (falha) {
+    if (geracao !== pedido) return;
+    mostrarErro(falha.message || "Não foi possível abrir o histórico.");
+  }
+}
+
+    function atualizarIndicadorOrdem() {
+      document.querySelectorAll("th button[data-sort]").forEach((botao) => {
+        const ativo = botao.dataset.sort === ordem.chave;
+        botao.dataset.dir = ativo ? ordem.direcao : "";
+        botao.closest("th").setAttribute(
+          "aria-sort",
+          ativo ? (ordem.direcao === "asc" ? "ascending" : "descending") : "none"
+        );
+      });
+    }
+
+    function preencherSelect(select, valores, placeholder) {
+      const atual = select.value;
+      const assinatura = [placeholder, ...valores].join("|");
+      if (select.dataset.assinatura === assinatura) return;
+      const frag = document.createDocumentFragment();
+      const todas = document.createElement("option");
+      todas.value = "";
+      todas.textContent = placeholder;
+      frag.append(todas);
+      for (const valor of valores) {
+        const option = document.createElement("option");
+        option.value = valor;
+        option.textContent = valor;
+        frag.append(option);
+      }
+      select.replaceChildren(frag);
+      select.dataset.assinatura = assinatura;
+      select.value = valores.includes(atual) ? atual : "";
+    }
+
+    function mostrarErro(mensagem) {
+      erro.hidden = !mensagem;
+      erro.textContent = mensagem || "";
+    }
+
+    function descreverRecorte() {
+      const partes = [];
+      if (origemSelect.value || destinoSelect.value) {
+        partes.push(`${origemSelect.value || "qualquer origem"} → ${destinoSelect.value || "qualquer destino"}`);
+      }
+      if (dataDeInput.value || dataAteInput.value) {
+        const de = dataDeInput.value ? formatIsoDate(dataDeInput.value) : "o início";
+        const ate = dataAteInput.value ? formatIsoDate(dataAteInput.value) : "o fim";
+        partes.push(`voo de ${de} até ${ate}`);
+      }
+      return partes.length ? partes.join(" · ") : "Todos os trechos gravados no CSV";
+    }
+
+    function parametros() {
+      const busca = new URLSearchParams();
+      if (origemSelect.value) busca.set("origem", origemSelect.value);
+      if (destinoSelect.value) busca.set("destino", destinoSelect.value);
+      if (dataDeInput.value) busca.set("data_de", dataDeInput.value);
+      if (dataAteInput.value) busca.set("data_ate", dataAteInput.value);
+      return busca;
+    }
+
+    async function consultar() {
+      const id = ++pedido;
+      if (dataDeInput.value && dataAteInput.value && dataDeInput.value > dataAteInput.value) {
+        mostrarErro("A data inicial é posterior à data final.");
+        return;
+      }
+      mostrarErro("");
+      consultarButton.disabled = true;
+      tabela.setAttribute("aria-busy", "true");
+      try {
+        const resposta = await fetch(`/api/historico?${parametros().toString()}`, { cache: "no-store" });
+        const payload = await resposta.json();
+        if (id !== pedido) return;
+        if (!resposta.ok) throw new Error(payload.erro || "Falha ao consultar o CSV.");
+        preencherSelect(origemSelect, payload.origens, "Todas");
+        preencherSelect(destinoSelect, payload.destinos, "Todos");
+        if (payload.data_min) {
+          dataDeInput.min = payload.data_min;
+          dataAteInput.min = payload.data_min;
+          dataDeInput.max = payload.data_max;
+          dataAteInput.max = payload.data_max;
+        }
+        const arquivo = document.createElement("span");
+        arquivo.textContent = `${payload.arquivo} · ${inteiro.format(payload.linhas_csv)} linhas`;
+        const leitura = document.createElement("span");
+        leitura.textContent = `Última análise ${payload.ultima_analise || "—"} · lido em ${decimal.format(payload.tempo_ms)} ms`;
+        fonte.replaceChildren(arquivo, leitura);
+        statTrechos.textContent = inteiro.format(payload.resumo.trechos);
+        statObservacoes.textContent = inteiro.format(payload.resumo.observacoes);
+        statMenor.textContent = payload.resumo.menor_preco_atual == null ? "—" : formatMoney(payload.resumo.menor_preco_atual);
+        statMenor.className = `stat-value ${payload.resumo.situacao_menor || ""}`;
+        statQueda.textContent = payload.resumo.maior_queda == null ? "—" : formatDelta(payload.resumo.maior_queda);
+        statQueda.className = payload.resumo.maior_queda == null ? "stat-value" : "stat-value excelente";
+        recorte.textContent = descreverRecorte();
+        trechos = payload.trechos;
+        abertos.clear();
+        renderizar();
+      } catch (falha) {
+        if (id !== pedido) return;
+        mostrarErro(falha.message || "Não foi possível consultar o CSV.");
+      } finally {
+        if (id === pedido) {
+          consultarButton.disabled = false;
+          tabela.removeAttribute("aria-busy");
+        }
+      }
+    }
+
+    document.querySelectorAll("th button[data-sort]").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        const chave = botao.dataset.sort;
+        if (ordem.chave === chave) ordem.direcao = ordem.direcao === "asc" ? "desc" : "asc";
+        else {
+          ordem.chave = chave;
+          ordem.direcao = chave === "data" || chave === "rota" ? "asc" : "desc";
+        }
+        atualizarIndicadorOrdem();
+        renderizar();
+      });
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      consultar();
+    });
+    form.addEventListener("change", () => consultar());
+    limparButton.addEventListener("click", () => {
+      form.reset();
+      consultar();
+    });
+
+    atualizarIndicadorOrdem();
+    consultar();
+  </script>
+</body>
+</html>
