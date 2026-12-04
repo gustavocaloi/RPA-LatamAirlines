@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Histórico de voos</title>
+  <title>Nas Asas da TAM</title>
   <style>
     :root {
       --bg: #f4f0e8;
@@ -162,38 +162,10 @@ body {
       color: var(--red);
     }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin: 16px 0 8px;
-    }
-
-    .stats article {
-      padding: 14px 16px;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-    }
-
-    .stat-label {
-      margin: 0;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .stat-value {
-      margin: 6px 0 0;
-      font-family: "Iowan Old Style", Palatino, Georgia, serif;
-      font-size: clamp(22px, 2vw, 30px);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
-    }
-
-    .stat-value.excelente, .preco.excelente, .delta-down, .spark.down { color: var(--green); }
-    .stat-value.bom, .preco.bom { color: var(--teal); }
-    .stat-value.acima, .preco.acima { color: var(--amber); }
-    .stat-value.evitar, .preco.evitar, .delta-up, .spark.up { color: var(--red); }
+    .preco.excelente, .delta-down, .spark.down { color: var(--green); }
+    .preco.bom { color: var(--teal); }
+    .preco.acima { color: var(--amber); }
+    .preco.evitar, .delta-up, .spark.up { color: var(--red); }
     .delta-flat, .delta-none, .spark.flat { color: var(--muted); }
 
     .recorte {
@@ -340,7 +312,6 @@ body {
   .page { height: auto; overflow: visible; }
   header { flex-direction: column; align-items: start; }
   .fonte { text-align: left; }
-  .stats { grid-template-columns: 1fr 1fr; }
   .filtros { grid-template-columns: 1fr; }
   .col-optional { display: none; }
   #tabela { min-width: 640px; }
@@ -352,9 +323,9 @@ body {
   <div class="page">
     <header>
       <div>
-        <p class="eyebrow">Tarifas analisadas</p>
-        <h1>Histórico de voos</h1>
-        <p class="lede">Cada consulta relê o CSV de resultados e mostra como o preço de cada trecho mudou entre as análises.</p>
+        <p class="eyebrow">Histórico de tarifas</p>
+        <h1>Nas Asas da TAM</h1>
+        <p class="lede">Dedicado aos colegas que percorrem o trecho — uma forma simples de observar os valores das passagens ao longo do tempo.</p>
       </div>
       <p id="fonte" class="fonte">Lendo o arquivo…</p>
     </header>
@@ -387,25 +358,6 @@ body {
     </form>
 
     <p id="erro" class="erro" role="alert" hidden></p>
-
-    <section class="stats" aria-live="polite">
-      <article>
-        <p class="stat-label">Trechos</p>
-        <p id="stat-trechos" class="stat-value">—</p>
-      </article>
-      <article>
-        <p class="stat-label">Observações</p>
-        <p id="stat-observacoes" class="stat-value">—</p>
-      </article>
-      <article>
-        <p class="stat-label">Menor preço</p>
-        <p id="stat-menor" class="stat-value">—</p>
-      </article>
-      <article title="Maior redução entre as duas últimas análises do trecho">
-        <p class="stat-label">Maior queda</p>
-        <p id="stat-queda" class="stat-value">—</p>
-      </article>
-    </section>
 
     <p id="recorte" class="recorte"></p>
 
@@ -453,10 +405,6 @@ body {
     const recorte = document.querySelector("#recorte");
     const corpo = document.querySelector("#linhas");
     const tabela = document.querySelector("#tabela");
-    const statTrechos = document.querySelector("#stat-trechos");
-    const statObservacoes = document.querySelector("#stat-observacoes");
-    const statMenor = document.querySelector("#stat-menor");
-    const statQueda = document.querySelector("#stat-queda");
 
     const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
     const inteiro = new Intl.NumberFormat("pt-BR");
@@ -803,12 +751,6 @@ async function alternar(trecho) {
         const leitura = document.createElement("span");
         leitura.textContent = `Última análise ${payload.ultima_analise || "—"} · lido em ${decimal.format(payload.tempo_ms)} ms`;
         fonte.replaceChildren(arquivo, leitura);
-        statTrechos.textContent = inteiro.format(payload.resumo.trechos);
-        statObservacoes.textContent = inteiro.format(payload.resumo.observacoes);
-        statMenor.textContent = payload.resumo.menor_preco_atual == null ? "—" : formatMoney(payload.resumo.menor_preco_atual);
-        statMenor.className = `stat-value ${payload.resumo.situacao_menor || ""}`;
-        statQueda.textContent = payload.resumo.maior_queda == null ? "—" : formatDelta(payload.resumo.maior_queda);
-        statQueda.className = payload.resumo.maior_queda == null ? "stat-value" : "stat-value excelente";
         recorte.textContent = descreverRecorte();
         trechos = payload.trechos;
         abertos.clear();
