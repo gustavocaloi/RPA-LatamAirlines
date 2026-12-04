@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import os
 import re
 import sys
@@ -331,7 +332,22 @@ def fetch_calendar_month(playwright: Any, origin: str, destination: str, target_
         response = request.get(month_url)
         if response.status != 200:
             raise RuntimeError(f"Calendario LATAM respondeu com status {response.status}.")
-        return response.json()
+        body = response.text().strip()
+        if not body:
+            raise LatamFareNotFoundError(
+                f"Calendario LATAM vazio para {origin}->{destination} em {format_month_key(target_date)}."
+            )
+        try:
+            payload = json.loads(body)
+        except json.JSONDecodeError as exc:
+            raise LatamFareNotFoundError(
+                f"Calendario LATAM invalido para {origin}->{destination} em {format_month_key(target_date)}."
+            ) from exc
+        if not isinstance(payload, dict):
+            raise LatamFareNotFoundError(
+                f"Calendario LATAM invalido para {origin}->{destination} em {format_month_key(target_date)}."
+            )
+        return payload
     finally:
         request.dispose()
 
@@ -340,13 +356,22 @@ def extract_calendar_fare(calendar_payload: dict[str, Any], direction: str, targ
     target_date_str = f"{target_date:%Y-%m-%d}"
     target_month = format_month_key(target_date)
 
+    if not isinstance(calendar_payload, dict):
+        raise LatamFareNotFoundError(f"Nao encontrei tarifa {direction} para {target_date_str}.")
+
     for group in calendar_payload.get("days", []):
+        if not isinstance(group, dict):
+            continue
         for calendar in group.get("calendar", []):
+            if not isinstance(calendar, dict):
+                continue
             if calendar.get("month") != target_month:
                 continue
             if calendar.get("direction") != direction:
                 continue
             for detail in calendar.get("detailsCalendar", []):
+                if not isinstance(detail, dict):
+                    continue
                 if detail.get("date") == target_date_str:
                     fare = detail.get("fare")
                     if not isinstance(fare, dict) or not fare.get("amount"):
