@@ -184,12 +184,17 @@ def build_payload(
     incluir_observacoes: bool = False,
 ) -> dict[str, Any]:
     datas = [parse_flight_date(row.data_voo).date() for row in rows]
+    hoje = date.today()
+    # Sem filtro de data: esconde voos ja passados. Com filtro, respeita o intervalo pedido.
+    ocultar_passados = data_de is None and data_ate is None
     grupos: dict[tuple[str, str, str], list[ResultRow]] = defaultdict(list)
     for row in rows:
         data_voo = parse_flight_date(row.data_voo).date()
         if origem and row.origem != origem:
             continue
         if destino and row.destino != destino:
+            continue
+        if ocultar_passados and data_voo < hoje:
             continue
         if data_de and data_voo < data_de:
             continue
@@ -284,8 +289,10 @@ class HistoryHandler(BaseHTTPRequestHandler):
             self._json({"erro": str(exc)}, 404)
         except ValueError as exc:
             self._json({"erro": str(exc)}, 400)
-        except RuntimeError as exc:
+        except (RuntimeError, OSError, csv.Error, KeyError, TypeError, MemoryError) as exc:
             self._json({"erro": str(exc)}, 500)
+        except Exception as exc:  # noqa: BLE001 - API deve responder JSON, nunca HTML padrao
+            self._json({"erro": f"Erro interno ao consultar o histórico: {exc}"}, 500)
 
     def _arquivo(self, path: Path, content_type: str) -> None:
         if not path.is_file():

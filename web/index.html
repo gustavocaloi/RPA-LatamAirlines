@@ -767,7 +767,7 @@ async function alternar(trecho) {
         historico: "1",
       });
       const resposta = await fetch(`/api/historico?${busca}`, { cache: "no-store" });
-      const payload = await resposta.json();
+      const payload = await lerJson(resposta);
       if (!resposta.ok) throw new Error(payload.erro || "Falha ao ler o histórico do trecho.");
       if (geracao !== pedido) return;
       trecho.observacoes = payload.trechos[0]?.observacoes || [];
@@ -817,6 +817,31 @@ async function alternar(trecho) {
       erro.textContent = mensagem || "";
     }
 
+    async function lerJson(resposta) {
+      const tipo = (resposta.headers.get("content-type") || "").toLowerCase();
+      const texto = await resposta.text();
+      if (!texto.trim()) {
+        throw new Error(
+          resposta.ok
+            ? "A API devolveu uma resposta vazia."
+            : `Serviço indisponível (HTTP ${resposta.status}). Tente de novo em instantes.`
+        );
+      }
+      if (!tipo.includes("application/json")) {
+        if (texto.trimStart().startsWith("<!DOCTYPE") || texto.trimStart().startsWith("<html")) {
+          throw new Error(
+            `A API devolveu HTML em vez de JSON (HTTP ${resposta.status}). O serviço pode estar reiniciando — tente novamente.`
+          );
+        }
+        throw new Error(`Resposta inesperada da API (HTTP ${resposta.status}).`);
+      }
+      try {
+        return JSON.parse(texto);
+      } catch (falha) {
+        throw new Error("Não foi possível interpretar a resposta da API como JSON.");
+      }
+    }
+
     function situacoesSelecionadas() {
       return situacaoChecks.filter((item) => item.checked).map((item) => item.value);
     }
@@ -854,7 +879,9 @@ async function alternar(trecho) {
       if (selecionadas.length && selecionadas.length < SITUACOES.length) {
         partes.push(`situação: ${selecionadas.map((codigo) => SITUACAO[codigo]).join(", ")}`);
       }
-      return partes.length ? partes.join(" · ") : "Todos os trechos gravados no CSV";
+      return partes.length
+        ? partes.join(" · ")
+        : "Voos a partir de hoje · use as datas para ver trechos passados";
     }
 
     function parametros() {
@@ -881,7 +908,7 @@ async function alternar(trecho) {
       tabela.setAttribute("aria-busy", "true");
       try {
         const resposta = await fetch(`/api/historico?${parametros().toString()}`, { cache: "no-store" });
-        const payload = await resposta.json();
+        const payload = await lerJson(resposta);
         if (id !== pedido) return;
         if (!resposta.ok) throw new Error(payload.erro || "Falha ao consultar o CSV.");
         preencherSelect(origemSelect, payload.origens, "Todas");
