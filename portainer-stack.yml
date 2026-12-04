@@ -1,0 +1,35 @@
+version: "3.8"
+
+# Stack para Portainer (Swarm).
+# Processamento fica no cron do host; aqui sobe so a UI de historico.
+#
+# Antes do deploy, no no Swarm:
+#   cd /mnt/docker/RPA-LatamAirlines
+#   docker build -t busca-aereo-historico:latest -f Dockerfile.historico .
+#
+# Atualizacao diaria (crontab 02:00): scripts/atualizar_servidor.sh
+#   git pull ff-only + rebuild da imagem + docker service update --force
+#
+# No Portainer: Stacks -> Add stack -> Web editor (cole este arquivo).
+# Nao precisa de env var: o bind ja aponta para o clone no host.
+
+services:
+  historico:
+    image: busca-aereo-historico:latest
+    environment:
+      OUTPUT_CSV: /data/resultado_voos.csv
+    volumes:
+      - type: bind
+        source: /mnt/docker/RPA-LatamAirlines
+        target: /data
+        read_only: true
+    ports:
+      - target: 8765
+        published: 8765
+        protocol: tcp
+        mode: ingress
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 10s

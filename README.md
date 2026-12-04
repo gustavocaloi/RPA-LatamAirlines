@@ -62,30 +62,36 @@ playwright install chromium
 # Em Linux sem interface grafica, se faltar dependencia do sistema:
 # playwright install-deps chromium
 mkdir -p logs
-chmod +x scripts/executar_processamento_e_resumo.sh
+chmod +x scripts/executar_processamento_e_resumo.sh scripts/atualizar_servidor.sh
 ```
 
-Confirme uma execucao manual antes de colocar no cron. Em servidor headless, force o Chromium do Playwright:
+Confirme uma execucao manual antes de colocar no cron. Em servidor headless use o Chromium do Playwright:
 
 ```bash
-PLAYWRIGHT_BROWSER_CHANNEL='' ./scripts/executar_processamento_e_resumo.sh
+PLAYWRIGHT_BROWSER_CHANNEL=chromium ./scripts/executar_processamento_e_resumo.sh
 ```
 
-O default `chrome` so faz sentido se o Chrome do sistema estiver instalado.
+O default do runner e `chrome` quando `PLAYWRIGHT_BROWSER_CHANNEL` esta vazio/`unset`. Prefira `chromium` no servidor.
 
 ### Entrada na crontab
 
-Exemplo a cada hora, com log e trava (`flock`) para nao sobrepor execucoes longas:
+Exemplo diario: atualiza a `main` as 02:00 e processa as 03:00.
+
+`scripts/atualizar_servidor.sh` faz `git fetch` + `merge --ff-only`. Se houver commit novo, rebuilda
+`busca-aereo-historico:latest` e forca update do servico Swarm/Portainer do historico.
 
 ```cron
-0 * * * * flock -n /tmp/busca-aereo.lock -c 'cd /opt/busca-aereo && PLAYWRIGHT_BROWSER_CHANNEL="" ./scripts/executar_processamento_e_resumo.sh' >> /opt/busca-aereo/logs/cron.log 2>&1
+0 2 * * * flock -n /tmp/RPA-LatamAirlines-git.lock -c '/mnt/docker/RPA-LatamAirlines/scripts/atualizar_servidor.sh' >> /mnt/docker/RPA-LatamAirlines/cron-git.log 2>&1
+0 3 * * * flock -n /tmp/RPA-LatamAirlines.lock -c 'cd /mnt/docker/RPA-LatamAirlines && PLAYWRIGHT_BROWSER_CHANNEL=chromium ./scripts/executar_processamento_e_resumo.sh' >> /mnt/docker/RPA-LatamAirlines/cron.log 2>&1
 ```
 
-Variaveis opcionais se quiser paths customizados:
+Se o nome do servico no Portainer nao contiver `historico`, ajuste o filtro:
 
-```cron
-0 * * * * flock -n /tmp/busca-aereo.lock -c 'cd /opt/busca-aereo && INPUT_CSV=/opt/busca-aereo/voos.csv OUTPUT_CSV=/opt/busca-aereo/resultado_voos.csv PROFILE_DIR=/opt/busca-aereo/.playwright-profile PLAYWRIGHT_BROWSER_CHANNEL="" ./scripts/executar_processamento_e_resumo.sh' >> /opt/busca-aereo/logs/cron.log 2>&1
+```bash
+HISTORICO_SERVICE_FILTER=RPA-LatamAirlines_historico ./scripts/atualizar_servidor.sh
 ```
+
+Para forcar rebuild sem mudanca de commit: `FORCE_REBUILD=1 ./scripts/atualizar_servidor.sh`.
 
 ### Requisitos no ambiente do cron
 
@@ -95,8 +101,9 @@ Variaveis opcionais se quiser paths customizados:
 - `voos.csv` presente
 - permissao de escrita em `resultado_voos.csv`, resumos e `.playwright-profile`
 - rede de saida para a API de calendario da LATAM
+- `docker` no PATH do cron (para `atualizar_servidor.sh` rebuildar a imagem do historico)
 
-Se preferir nao usar crontab, o Docker Compose / Swarm ja rodam em loop horario via `scripts/run_hourly.sh`.
+Se preferir nao usar crontab para o processamento, o Docker Compose / Swarm pode rodar em loop via `scripts/run_hourly.sh`.
 
 ## Docker
 
