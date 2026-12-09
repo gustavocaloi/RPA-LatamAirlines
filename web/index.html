@@ -29,8 +29,9 @@
 
 body {
   margin: 0;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: var(--bg);
       color: var(--ink);
       border-top: 4px solid var(--teal);
@@ -41,12 +42,12 @@ body {
 
 .page {
   width: min(1120px, calc(100% - 32px));
-  height: 100%;
+  min-height: 100%;
   margin: 0 auto;
-  padding: 28px 0 16px;
+  padding: 28px 0 32px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
 }
 
     header {
@@ -248,15 +249,17 @@ body {
     }
 
 .table-wrap {
-  flex: 1;
+  flex: none;
   min-height: 0;
-  overflow: auto;
+  overflow: visible;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 16px;
 }
 
     table { width: 100%; border-collapse: collapse; }
+    #tabela tr.linha { cursor: pointer; }
+    #tabela tr.linha.aberta { background: #f7fbfa; }
 
     #tabela { min-width: 860px; }
 
@@ -386,15 +389,281 @@ body {
     }
 
 @media (max-width: 720px) {
-  body { height: auto; overflow: auto; }
-  .page { height: auto; overflow: visible; }
+  body { overflow-x: hidden; }
+  .page { width: min(1120px, calc(100% - 16px)); }
   header { flex-direction: column; align-items: start; }
   .fonte { text-align: left; }
   .filtros { grid-template-columns: 1fr; }
-  .col-optional { display: none; }
-  #tabela { min-width: 640px; }
-  .table-wrap { max-height: none; overflow: auto; }
+  .abas { flex-wrap: wrap; min-height: 0; overflow: visible; }
+  #tabela td.col-extremo { display: none; }
+  #tabela { min-width: 0; }
+  .table-wrap { max-height: none; overflow: visible; }
+  #tabela thead { display: none; }
+  #tabela, #tabela tbody { display: block; width: auto; }
+  #tabela tr.linha {
+    display: flex;
+    flex-direction: column;
+    margin: 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  #tabela td[data-label="Rota"] { order: 1; }
+  #tabela td[data-label="Data"] { order: 2; }
+  #tabela td[data-label="Preço"] { order: 3; }
+  #tabela td.col-historico { order: 4; }
+  #tabela td[data-label="Variação"] { order: 5; }
+  #tabela td[data-label="Consultas"] { order: 6; }
+  #tabela td[data-label="Situação"] { order: 7; }
+  #tabela td[data-label="Monitorar"] { order: 8; }
+  #tabela td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 0;
+  }
+  #tabela td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  #tabela td.col-historico { display: block; }
+  #tabela td.col-historico .spark { width: 100%; height: 36px; }
+  #tabela tr.detalhe td { display: block; }
+  #tabela tr.detalhe td::before { content: none; }
 }
+
+    .abas {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 8px;
+      min-height: 46px;
+      margin: 14px 0 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .abas button {
+      flex: none;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .abas button[aria-selected="true"] {
+      background: var(--teal);
+      color: white;
+      border-color: var(--teal);
+    }
+    #watch-count {
+      display: inline-flex;
+      min-width: 1.4em;
+      justify-content: center;
+      margin-left: 6px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.25);
+      font-size: 12px;
+    }
+    .abas button[aria-selected="false"] #watch-count { background: var(--teal-soft); color: var(--teal-dark); }
+    #feedback {
+      margin: 0 0 8px;
+      color: var(--teal-dark);
+      font-weight: 700;
+    }
+    .barra-aba, .cal-nav, .card-topo, .card-acoes { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .cards { display: grid; gap: 12px; }
+    #painel-rotas .cards,
+    #painel-watch .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+    }
+    .card, .cal-detalhe, .vazio-aba {
+      padding: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .card p, .card strong, .card span { margin: 0; }
+    .card-topo { align-items: start; }
+    .card-topo span, .meta { color: var(--muted); font-size: 13px; }
+    .card-preco { margin: 8px 0; font-size: 22px; font-weight: 700; }
+    .card.composto { cursor: pointer; }
+    .card.aberto { background: #f7fbfa; }
+    .card-detalhe { display: grid; gap: 8px; margin-top: 10px; min-width: 0; }
+    .comp-linha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .comp-texto { min-width: 0; line-height: 1.35; }
+    #painel-rotas .card,
+    #painel-watch .card {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 236px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    #painel-rotas .card-topo,
+    #painel-watch .card-topo { flex: none; flex-wrap: nowrap; align-items: flex-start; min-height: 38px; }
+    #painel-rotas .card-topo > div,
+    #painel-watch .card-topo > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    #painel-rotas .card-preco,
+    #painel-watch .card-preco {
+      flex: none;
+      height: 22px;
+      margin: 8px 0;
+      font-size: 18px;
+      line-height: 22px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #painel-rotas .card-spark,
+    #painel-watch .card-spark { flex: none; height: 36px; }
+    #painel-rotas .card-spark .spark,
+    #painel-watch .card-spark .spark { width: 100%; max-width: 100%; height: 36px; }
+    #painel-rotas .card-detalhe,
+    #painel-watch .card-detalhe {
+      flex: none;
+      height: 72px;
+      margin-top: auto;
+      grid-template-rows: 32px 32px;
+      align-content: start;
+      gap: 8px;
+      overflow: hidden;
+    }
+    #painel-rotas .comp-linha,
+    #painel-watch .comp-linha { flex-wrap: nowrap; height: 32px; overflow: hidden; }
+    #painel-watch .comp-texto {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #painel-rotas .comp-texto {
+      flex: 1 1 auto;
+      min-width: 0;
+      flex-shrink: 1;
+      overflow: hidden;
+      text-overflow: clip;
+      white-space: nowrap;
+    }
+    #painel-rotas .comp-linha .badge {
+      flex: 0 2 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #painel-rotas .badge.excelente { background: var(--green-soft); color: var(--green); }
+    #painel-rotas .badge.bom { background: var(--teal-soft); color: var(--teal); }
+    #painel-rotas .badge.acima { background: var(--amber-soft); color: var(--amber); }
+    #painel-rotas .badge.evitar { background: var(--red-soft); color: var(--red); }
+    @media (max-width: 900px) {
+      #painel-rotas .cards,
+      #painel-watch .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      #painel-rotas .cards,
+      #painel-watch .cards { grid-template-columns: 1fr; }
+      #painel-rotas .card,
+      #painel-watch .card { height: 236px; }
+      #painel-rotas .card-preco,
+      #painel-watch .card-preco { font-size: 18px; }
+    }
+    .card-spark .spark { width: min(100%, 220px); height: 36px; }
+    .card.oportunidade { border-color: var(--green); background: var(--green-soft); }
+    .oportunidade-texto { color: var(--green); font-weight: 700; }
+    button.vigia {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1;
+    }
+    button.vigia.ativo { background: transparent; color: var(--teal-dark); }
+    button.lixeira {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button.lixeira:hover { color: var(--red); }
+    .alvo { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .alvo input { height: 36px; }
+    .cal-grade, .cal-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .cal-semana { margin: 8px 0; color: var(--muted); font-size: 12px; font-weight: 700; text-align: center; }
+    .cal-dia {
+      min-height: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      padding: 6px;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .cal-dia.sem-info { color: var(--muted); background: #f7f4ee; }
+    .cal-dia.excelente { background: var(--green-soft); color: var(--green); }
+    .cal-dia.bom { background: var(--teal-soft); color: var(--teal); }
+    .cal-dia.acima { background: var(--amber-soft); color: var(--amber); }
+    .cal-dia.evitar { background: var(--red-soft); color: var(--red); }
+    .cal-dia.monitorado { outline: 2px solid var(--teal); }
+    .cal-dia.aberto { border-color: var(--teal-dark); }
+    .cal-popup {
+      width: min(760px, calc(100vw - 24px));
+      max-height: min(84vh, 820px);
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 18px 50px rgba(28, 25, 23, 0.18);
+    }
+    .cal-popup::backdrop { background: rgba(28, 25, 23, 0.45); }
+    .cal-popup-caixa {
+      max-height: min(84vh, 820px);
+      overflow: auto;
+      padding: 16px 18px 18px;
+    }
+    .cal-popup-topo, .cal-popup-rota {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cal-popup-rota { margin-bottom: 8px; }
+    .cal-popup-rota .badge { margin-left: 8px; }
+    .cal-popup-trecho + .cal-popup-trecho {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .cal-preco { font-size: 11px; font-weight: 700; }
+    .cal-fora { visibility: hidden; }
+    [hidden] { display: none !important; }
+    [data-painel] { min-height: 0; }
+    [data-painel] { flex: none; overflow: visible; }
+    #painel-lista { display: flex; flex-direction: column; }
+
   </style>
 </head>
 <body>
@@ -470,6 +739,15 @@ body {
 
     <p id="recorte" class="recorte"></p>
 
+    <nav class="abas" role="tablist" aria-label="Visualizações">
+      <button type="button" role="tab" data-aba="lista" aria-selected="true">Lista completa</button>
+      <button type="button" role="tab" data-aba="rotas" aria-selected="false">Rotas agrupadas</button>
+      <button type="button" role="tab" data-aba="calendario" aria-selected="false">Calendário</button>
+      <button type="button" role="tab" data-aba="watch" aria-selected="false">Datas monitoradas <span id="watch-count">0</span></button>
+    </nav>
+    <p id="feedback" hidden></p>
+
+    <div id="painel-lista" data-painel="lista">
     <div class="table-wrap">
       <table id="tabela">
         <thead>
@@ -483,7 +761,7 @@ body {
             <th class="num col-optional" aria-sort="none" scope="col"><button type="button" data-sort="maximo">Máximo</button></th>
             <th class="num" aria-sort="none" scope="col"><button type="button" data-sort="consultas">Consultas</button></th>
             <th scope="col">Situação</th>
-            <th scope="col"><span class="sr">Detalhe</span></th>
+            <th scope="col">Monitorar</th>
           </tr>
         </thead>
         <tbody id="linhas">
@@ -491,8 +769,14 @@ body {
         </tbody>
       </table>
     </div>
+    </div>
+    <div id="painel-rotas" data-painel="rotas" hidden></div>
+    <div id="painel-calendario" data-painel="calendario" hidden></div>
+    <div id="painel-watch" data-painel="watch" hidden></div>
   </div>
   <noscript>Esta página precisa de JavaScript para consultar o CSV.</noscript>
+  <script src="/nasas.js"></script>
+  <script src="/nasas-ui.js"></script>
   <script>
     const SVG_NS = "http://www.w3.org/2000/svg";
     const SITUACAO = {
@@ -588,9 +872,10 @@ body {
       return svg;
     }
 
-    function celula(texto, classe) {
+    function celula(texto, classe, rotulo) {
       const td = document.createElement("td");
       if (classe) td.className = classe;
+      if (rotulo) td.dataset.label = rotulo;
       td.textContent = texto;
       return td;
     }
@@ -598,6 +883,7 @@ body {
     function celulaDelta(valor) {
       const td = document.createElement("td");
       td.className = `num nowrap delta delta-${classeDelta(valor)}`;
+      td.dataset.label = "Variação";
       td.textContent = formatDelta(valor);
       if (valor == null) td.title = "Ainda não há análise anterior";
       return td;
@@ -605,6 +891,7 @@ body {
 
     function celulaBadge(situacao) {
       const td = document.createElement("td");
+      td.dataset.label = "Situação";
       const badge = document.createElement("span");
       badge.className = `badge ${situacao}`;
       badge.textContent = SITUACAO[situacao] || situacao;
@@ -614,37 +901,41 @@ body {
 
     function criarLinha(trecho) {
       const tr = document.createElement("tr");
-      tr.className = "linha";
       const aberto = abertos.has(chaveTrecho(trecho));
-
-      const historico = document.createElement("td");
-      historico.className = "col-optional";
-      historico.append(criarSpark(trecho.precos));
-
-      const botaoCelula = document.createElement("td");
-      const botao = document.createElement("button");
-      botao.type = "button";
-      botao.className = "ver";
-      botao.textContent = aberto ? "Fechar" : "Abrir";
-      botao.setAttribute("aria-expanded", aberto ? "true" : "false");
-      botao.setAttribute(
+      tr.className = aberto ? "linha aberta" : "linha";
+      tr.tabIndex = 0;
+      tr.setAttribute("aria-expanded", aberto ? "true" : "false");
+      tr.setAttribute(
         "aria-label",
         `${aberto ? "Fechar" : "Abrir"} histórico de ${trecho.origem} para ${trecho.destino} em ${trecho.data_voo_label}`
       );
-      botao.addEventListener("click", () => alternar(trecho));
-      botaoCelula.append(botao);
+      tr.addEventListener("click", () => alternar(trecho));
+      tr.addEventListener("keydown", (evento) => {
+        if (evento.key !== "Enter" && evento.key !== " ") return;
+        evento.preventDefault();
+        alternar(trecho);
+      });
+
+      const historico = document.createElement("td");
+      historico.className = "col-historico";
+      historico.dataset.label = "Histórico";
+      historico.append(criarSpark(trecho.precos));
+
+      const vigiaCelula = document.createElement("td");
+      vigiaCelula.dataset.label = "Monitorar";
+      if (window.NasAsasUI) vigiaCelula.append(NasAsasUI.botaoTrecho(trecho));
 
       tr.append(
-        celula(trecho.data_voo_label, "nowrap"),
-        celula(`${trecho.origem} → ${trecho.destino}`, "rota nowrap"),
+        celula(trecho.data_voo_label, "nowrap", "Data"),
+        celula(`${trecho.origem} → ${trecho.destino}`, "rota nowrap", "Rota"),
         historico,
-        celula(formatMoney(trecho.ultimo_preco), `num nowrap preco ${trecho.situacao}`),
+        celula(formatMoney(trecho.ultimo_preco), `num nowrap preco ${trecho.situacao}`, "Preço"),
         celulaDelta(trecho.variacao),
-        celula(formatMoney(trecho.minimo), "num nowrap col-optional"),
-        celula(formatMoney(trecho.maximo), "num nowrap col-optional"),
-        celula(inteiro.format(trecho.consultas), "num"),
+        celula(formatMoney(trecho.minimo), "num nowrap col-extremo", "Mínimo"),
+        celula(formatMoney(trecho.maximo), "num nowrap col-extremo", "Máximo"),
+        celula(inteiro.format(trecho.consultas), "num", "Consultas"),
         celulaBadge(trecho.situacao),
-        botaoCelula
+        vigiaCelula
       );
       return tr;
     }
@@ -748,17 +1039,8 @@ body {
       corpo.replaceChildren(fragmento);
     }
 
-async function alternar(trecho) {
-  const chave = chaveTrecho(trecho);
-  if (abertos.has(chave)) {
-    abertos.delete(chave);
-    renderizar();
-    return;
-  }
-
-  const geracao = pedido;
-  try {
-    if (!trecho.observacoes) {
+    async function carregarObservacoes(trecho) {
+      if (trecho.observacoes) return trecho.observacoes;
       const busca = new URLSearchParams({
         origem: trecho.origem,
         destino: trecho.destino,
@@ -769,17 +1051,29 @@ async function alternar(trecho) {
       const resposta = await fetch(`/api/historico?${busca}`, { cache: "no-store" });
       const payload = await lerJson(resposta);
       if (!resposta.ok) throw new Error(payload.erro || "Falha ao ler o histórico do trecho.");
-      if (geracao !== pedido) return;
       trecho.observacoes = payload.trechos[0]?.observacoes || [];
+      return trecho.observacoes;
     }
-    if (geracao !== pedido) return;
-    abertos.add(chave);
-    renderizar();
-  } catch (falha) {
-    if (geracao !== pedido) return;
-    mostrarErro(falha.message || "Não foi possível abrir o histórico.");
-  }
-}
+
+    async function alternar(trecho) {
+      const chave = chaveTrecho(trecho);
+      if (abertos.has(chave)) {
+        abertos.delete(chave);
+        renderizar();
+        return;
+      }
+
+      const geracao = pedido;
+      try {
+        await carregarObservacoes(trecho);
+        if (geracao !== pedido) return;
+        abertos.add(chave);
+        renderizar();
+      } catch (falha) {
+        if (geracao !== pedido) return;
+        mostrarErro(falha.message || "Não foi possível abrir o histórico.");
+      }
+    }
 
     function atualizarIndicadorOrdem() {
       document.querySelectorAll("th button[data-sort]").forEach((botao) => {
@@ -928,6 +1222,7 @@ async function alternar(trecho) {
         trechos = payload.trechos;
         abertos.clear();
         renderizar();
+        if (window.NasAsasUI) NasAsasUI.aposConsulta(trechos);
       } catch (falha) {
         if (id !== pedido) return;
         mostrarErro(falha.message || "Não foi possível consultar o CSV.");
@@ -988,6 +1283,17 @@ async function alternar(trecho) {
 
     atualizarResumoSituacao();
     atualizarIndicadorOrdem();
+    if (window.NasAsasUI) {
+      NasAsasUI.iniciar({
+        formatMoney,
+        formatIsoDate,
+        criarSpark,
+        getTrechos: () => trechos,
+        repintarLista: renderizar,
+        carregarObservacoes,
+        criarPainel,
+      });
+    }
     consultar();
   </script>
 </body>
