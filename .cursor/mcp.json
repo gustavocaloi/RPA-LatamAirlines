@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "nas-asas-da-tam": {
+      "url": "https://SEU_DOMINIO/mcp"
+    }
+  }
+}

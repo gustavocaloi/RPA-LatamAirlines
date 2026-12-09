@@ -1,16 +1,27 @@
+FROM oven/bun:1 AS bun
 FROM python:3.12.12-slim-bookworm
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    OUTPUT_CSV=/data/resultado_voos.csv
+    OUTPUT_CSV=/data/resultado_voos.csv \
+    MCP_BACKEND=http://127.0.0.1:9876 \
+    NASAS_PUBLIC_BASE_URL=
 
 WORKDIR /app
 
 RUN groupadd --gid 1001 app && \
-    useradd --uid 1001 --gid app --create-home --shell /usr/sbin/nologin app
+    useradd --uid 1001 --gid app --create-home --shell /usr/sbin/nologin app && \
+    apt-get update && apt-get install -y --no-install-recommends ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 
-COPY --chown=1001:1001 scripts/servir_historico.py scripts/resumir_resultado.py /app/scripts/
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+
+COPY --chown=1001:1001 scripts/servir_historico.py scripts/resumir_resultado.py scripts/mcp_historico_json.py scripts/docker_start_historico.sh /app/scripts/
 COPY --chown=1001:1001 web/ /app/web/
+COPY --chown=1001:1001 mcp-server/package.json mcp-server/bun.lock mcp-server/tsconfig.json /app/mcp-server/
+COPY --chown=1001:1001 mcp-server/src/ /app/mcp-server/src/
+
+RUN cd /app/mcp-server && bun install --frozen-lockfile && chmod +x /app/scripts/docker_start_historico.sh
 
 USER app
 
@@ -20,4 +31,4 @@ EXPOSE 8765
 HEALTHCHECK --interval=30s --timeout=15s --start-period=30s --retries=5 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/', timeout=10)"]
 
-CMD ["python", "scripts/servir_historico.py", "--host", "0.0.0.0", "--port", "8765"]
+CMD ["/app/scripts/docker_start_historico.sh"]

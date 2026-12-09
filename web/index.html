@@ -741,6 +741,50 @@ body {
     [data-painel] { min-height: 0; }
     [data-painel] { flex: none; overflow: visible; }
     #painel-lista { display: flex; flex-direction: column; }
+    #painel-mcp { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+  .mcp-intro { margin: 0; color: var(--muted); line-height: 1.45; }
+  .mcp-bloco {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+  }
+  .mcp-bloco h3 { margin: 0; font-size: 15px; }
+  .mcp-bloco p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .mcp-codigo {
+    margin: 0;
+    padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border-radius: 10px;
+    background: #f3f6f5;
+    border: 1px solid var(--line);
+    max-height: 280px;
+    overflow: auto;
+  }
+  #painel-mcp .mcp-bloco-prompt .mcp-codigo {
+    max-height: min(520px, 70vh);
+  }
+  .mcp-acoes { display: flex; justify-content: flex-end; gap: 8px; }
+  button.copiar {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button.copiar:hover { background: #f7fbfa; }
+  .mcp-lista { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .mcp-lista code { font-size: 12px; color: var(--ink); }
 
   </style>
 </head>
@@ -822,6 +866,7 @@ body {
       <button type="button" role="tab" data-aba="rotas" aria-selected="false">Rotas agrupadas</button>
       <button type="button" role="tab" data-aba="calendario" aria-selected="false">Calendário</button>
       <button type="button" role="tab" data-aba="watch" aria-selected="false">Datas monitoradas <span id="watch-count">0</span></button>
+      <button type="button" role="tab" data-aba="mcp" aria-selected="false">MCP</button>
     </nav>
     <p id="feedback" hidden></p>
 
@@ -851,6 +896,7 @@ body {
     <div id="painel-rotas" data-painel="rotas" hidden></div>
     <div id="painel-calendario" data-painel="calendario" hidden></div>
     <div id="painel-watch" data-painel="watch" hidden></div>
+    <div id="painel-mcp" data-painel="mcp" hidden aria-label="Integração MCP"></div>
   </div>
   <noscript>Esta página precisa de JavaScript para consultar o CSV.</noscript>
   <script src="/nasas.js"></script>

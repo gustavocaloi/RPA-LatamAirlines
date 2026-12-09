@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import http.client
 import json
 import os
 import sys
@@ -276,12 +277,82 @@ def montar_resposta(csv_path: Path, params: dict[str, list[str]]) -> dict[str, A
     return payload
 
 
+def normalizar_base_publica(valor: str) -> str:
+    return valor.strip().rstrip("/")
+
+
+def montar_config_publica() -> dict[str, Any]:
+    base = normalizar_base_publica(os.getenv("NASAS_PUBLIC_BASE_URL", ""))
+    if not base:
+        return {"public_base_url": None, "mcp_url": None, "historico_url": None}
+    return {
+        "public_base_url": base,
+        "mcp_url": f"{base}/mcp",
+        "historico_url": f"{base}/api/historico",
+    }
+
+
+def destino_mcp_backend() -> tuple[str, int] | None:
+    """Host/porta do Bun MCP HTTP interno (proxy em /mcp). Vazio desliga o encaminhamento."""
+    bruto = os.getenv("MCP_BACKEND", "http://127.0.0.1:9876").strip()
+    if not bruto:
+        return None
+    parsed = urlparse(bruto)
+    if not parsed.hostname:
+        return None
+    porta = parsed.port or (443 if parsed.scheme == "https" else 80)
+    return parsed.hostname, porta
+
+
 class HistoryHandler(BaseHTTPRequestHandler):
     csv_path = DEFAULT_CSV
     page_path = PAGE_PATH
     web_dir = WEB_DIR
 
+    def _encaminhar_mcp(self, metodo: str) -> bool:
+        parsed = urlparse(self.path)
+        if parsed.path != "/mcp":
+            return False
+        destino = destino_mcp_backend()
+        if destino is None:
+            self._json({"erro": "MCP não configurado neste ambiente."}, 503)
+            return True
+        host, porta = destino
+        caminho = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+        tamanho = int(self.headers.get("Content-Length") or 0)
+        corpo = self.rfile.read(tamanho) if tamanho else None
+        ignorar = {"host", "connection", "transfer-encoding", "content-length"}
+        cabecalhos = {chave: valor for chave, valor in self.headers.items() if chave.lower() not in ignorar}
+        conexao = http.client.HTTPConnection(host, porta, timeout=120)
+        try:
+            conexao.request(metodo, caminho, body=corpo, headers=cabecalhos)
+            resposta = conexao.getresponse()
+            dados = resposta.read()
+            self.send_response(resposta.status)
+            tem_tamanho = False
+            for chave, valor in resposta.getheaders():
+                chave_baixa = chave.lower()
+                if chave_baixa in ("transfer-encoding", "connection"):
+                    continue
+                if chave_baixa == "content-length":
+                    tem_tamanho = True
+                self.send_header(chave, valor)
+            if not tem_tamanho:
+                self.send_header("Content-Length", str(len(dados)))
+            self.end_headers()
+            try:
+                self.wfile.write(dados)
+            except BrokenPipeError:
+                pass
+        except OSError as exc:
+            self._json({"erro": f"MCP indisponível: {exc}"}, 502)
+        finally:
+            conexao.close()
+        return True
+
     def do_GET(self) -> None:
+        if self._encaminhar_mcp("GET"):
+            return
         parsed = urlparse(self.path)
         try:
             if parsed.path in ("/", "/index.html"):
@@ -291,6 +362,9 @@ class HistoryHandler(BaseHTTPRequestHandler):
             if static is not None:
                 nome, content_type = static
                 self._arquivo(self.web_dir / nome, content_type)
+                return
+            if parsed.path == "/api/config":
+                self._json(montar_config_publica())
                 return
             if parsed.path == "/api/historico":
                 payload = montar_resposta(self.csv_path, parse_qs(parsed.query))
@@ -305,6 +379,16 @@ class HistoryHandler(BaseHTTPRequestHandler):
             self._json({"erro": str(exc)}, 500)
         except Exception as exc:  # noqa: BLE001 - API deve responder JSON, nunca HTML padrao
             self._json({"erro": f"Erro interno ao consultar o histórico: {exc}"}, 500)
+
+    def do_POST(self) -> None:
+        if self._encaminhar_mcp("POST"):
+            return
+        self._json({"erro": "Não encontrado."}, 404)
+
+    def do_DELETE(self) -> None:
+        if self._encaminhar_mcp("DELETE"):
+            return
+        self._json({"erro": "Não encontrado."}, 404)
 
     def _arquivo(self, path: Path, content_type: str) -> None:
         if not path.is_file():

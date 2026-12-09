@@ -517,11 +517,171 @@
     painel.append(lista);
   }
 
+  let configPublicaMcp = null;
+
+  async function urlMcpPublico() {
+    if (!configPublicaMcp) {
+      try {
+        const resposta = await fetch("/api/config", { cache: "no-store" });
+        if (resposta.ok) configPublicaMcp = await resposta.json();
+      } catch {
+        configPublicaMcp = {};
+      }
+    }
+    if (configPublicaMcp.mcp_url) return configPublicaMcp.mcp_url;
+    const base = (configPublicaMcp.public_base_url || window.location.origin).replace(/\/$/, "");
+    return `${base}/mcp`;
+  }
+
+  function textoMcpJson(urlMcp) {
+    return JSON.stringify(
+      {
+        mcpServers: {
+          "nas-asas-da-tam": {
+            url: urlMcp,
+          },
+        },
+      },
+      null,
+      2,
+    );
+  }
+
+  function textoPromptAgente(urlMcp) {
+    const mcpJson = textoMcpJson(urlMcp);
+    return [
+      "Você vai instalar e usar o MCP público **Nas Asas da TAM** (histórico real de tarifas LATAM, trecho SJP↔SAO).",
+      "",
+      "## 1. Instalar o servidor MCP no Cursor",
+      "",
+      "Faça você mesmo a configuração (não peça ao usuário colar manualmente, a menos que não tenha permissão para editar arquivos):",
+      "",
+      "1. Abra ou crie o arquivo de configuração MCP do Cursor:",
+      "   - preferência do projeto: `.cursor/mcp.json` na raiz do workspace aberto;",
+      "   - ou global do usuário: `~/.cursor/mcp.json` (macOS/Linux) / `%USERPROFILE%\\.cursor\\mcp.json` (Windows).",
+      "2. Se já existir `mcpServers`, **mescle** a entrada abaixo sem remover os outros servidores.",
+      "3. Cole ou atualize exatamente esta entrada (URL pública desta instância):",
+      "",
+      mcpJson,
+      "",
+      "4. Salve o arquivo com JSON válido (vírgulas entre entradas, sem comentários).",
+      "5. Peça ao usuário recarregar os servidores MCP no Cursor (Settings → MCP → Refresh) ou reiniciar o Cursor, se as tools não aparecerem.",
+      "6. Confirme que as ferramentas `nasas_*` estão disponíveis antes de responder sobre preços.",
+      "",
+      "Transporte: HTTP Streamable MCP na URL acima (`url`, sem `command`). Não é necessário Bun, Python nem clone do repositório no cliente.",
+      "",
+      "## 2. Como usar depois de conectado",
+      "",
+      `Endpoint: ${urlMcp}`,
+      "",
+      "Ferramentas (chame pelos nomes exatos):",
+      "- nasas_resumo_plataforma — aeroportos, intervalo de datas, última análise e totais",
+      "- nasas_consultar_trechos — lista filtrada (origem, destino, data_de, data_ate, situacao)",
+      "- nasas_detalhe_trecho — histórico completo: origem, destino, data_voo AAAA-MM-DD",
+      "- nasas_rotas_agrupadas — ida SJP→SAO + volta SAO→SJP da mesma codigo_consulta",
+      "- nasas_calendario_mes — menor preço e situação por dia no mês",
+      "- nasas_melhores_oportunidades — trechos excelente/bom, menor preço primeiro",
+      "",
+      "## 3. Regras obrigatórias",
+      "",
+      "- **Não invente** preços, datas, horários de voo nem histórico; use apenas o retorno das tools.",
+      "- Situação do preço: excelente, bom, acima, evitar (faixas-alvo gravadas no CSV).",
+      "- Rotas agrupadas: some ida e volta **somente** com o mesmo codigo_consulta; não estime pernas faltantes.",
+      "- A base não tem horário de partida, apenas a data do voo.",
+      "- Se o MCP não estiver conectado, instale primeiro (seção 1) em vez de chutar valores.",
+    ].join("\n");
+  }
+
+  async function copiarTexto(texto, botao) {
+    const restaurar = botao.textContent;
+    try {
+      await navigator.clipboard.writeText(texto);
+      botao.textContent = "Copiado!";
+    } catch {
+      botao.textContent = "Falhou — selecione e copie";
+    }
+    window.setTimeout(() => {
+      botao.textContent = restaurar;
+    }, 1800);
+  }
+
+  function blocoMcp(titulo, descricao, conteudo, extraClass) {
+    const bloco = document.createElement("section");
+    bloco.className = extraClass ? `mcp-bloco ${extraClass}` : "mcp-bloco";
+    const h = document.createElement("h3");
+    h.textContent = titulo;
+    const p = document.createElement("p");
+    p.textContent = descricao;
+    const pre = document.createElement("pre");
+    pre.className = "mcp-codigo";
+    pre.textContent = conteudo;
+    const acoes = document.createElement("div");
+    acoes.className = "mcp-acoes";
+    const copiar = document.createElement("button");
+    copiar.type = "button";
+    copiar.className = "copiar";
+    copiar.textContent = "Copiar";
+    copiar.addEventListener("click", () => copiarTexto(conteudo, copiar));
+    acoes.append(copiar);
+    bloco.append(h, p, pre, acoes);
+    return bloco;
+  }
+
+  async function renderMcp() {
+    const painel = document.querySelector("#painel-mcp");
+    if (!painel) return;
+    painel.replaceChildren();
+
+    const carregando = document.createElement("p");
+    carregando.className = "mcp-intro";
+    carregando.textContent = "Carregando URL pública do MCP…";
+    painel.append(carregando);
+
+    const urlMcp = await urlMcpPublico();
+    painel.replaceChildren();
+
+    const ferramentas = document.createElement("section");
+    ferramentas.className = "mcp-bloco";
+    const fh = document.createElement("h3");
+    fh.textContent = "Ferramentas do servidor";
+    const lista = document.createElement("ul");
+    lista.className = "mcp-lista";
+    for (const item of [
+      "<code>nasas_resumo_plataforma</code> — metadados e totais",
+      "<code>nasas_consultar_trechos</code> — lista filtrada de trechos",
+      "<code>nasas_detalhe_trecho</code> — histórico de um trecho",
+      "<code>nasas_rotas_agrupadas</code> — pares ida/volta por consulta",
+      "<code>nasas_calendario_mes</code> — calendário de menores preços",
+      "<code>nasas_melhores_oportunidades</code> — excelente/bom, menor preço primeiro",
+    ]) {
+      const li = document.createElement("li");
+      li.innerHTML = item;
+      lista.append(li);
+    }
+    ferramentas.append(fh, lista);
+
+    painel.append(
+      blocoMcp(
+        "Configuração MCP (Cursor)",
+        "Cole em ~/.cursor/mcp.json (ou reinicie o Cursor após salvar).",
+        textoMcpJson(urlMcp),
+      ),
+      blocoMcp(
+        "Prompt para o agente",
+        "Cole em um chat novo: o assistente deve configurar o mcp.json, recarregar o MCP e só então consultar tarifas.",
+        textoPromptAgente(urlMcp),
+        "mcp-bloco-prompt",
+      ),
+      ferramentas,
+    );
+  }
+
   function render() {
     atualizarContador();
     if (aba === "rotas") renderRotas();
     if (aba === "calendario") renderCalendario();
     if (aba === "watch") renderWatch();
+    if (aba === "mcp") renderMcp();
   }
 
   window.NasAsasUI = {

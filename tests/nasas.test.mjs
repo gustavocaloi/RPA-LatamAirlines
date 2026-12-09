@@ -204,4 +204,6 @@ test("css mobile mantem o mini grafico de historico", () => {
   assert.match(html, /Rotas agrupadas/);
   assert.match(html, /Calendário/);
   assert.match(html, /Datas monitoradas/);
+  assert.match(html, /data-aba="mcp"/);
+  assert.match(html, /id="painel-mcp"/);
 });

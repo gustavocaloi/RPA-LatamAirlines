@@ -23,6 +23,8 @@ services:
     image: busca-aereo-historico:latest
     environment:
       OUTPUT_CSV: /data/resultado_voos.csv
+      # Ex.: NASAS_PUBLIC_BASE_URL=https://nasasasdatam.adsbdb.com.br
+      NASAS_PUBLIC_BASE_URL: ${NASAS_PUBLIC_BASE_URL:-}
     volumes:
       - ${HISTORICO_CSV:-./resultado_voos.csv}:/data/resultado_voos.csv:ro
     ports:
