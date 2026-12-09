@@ -122,6 +122,67 @@ test("storage invalido volta para lista vazia versionada", () => {
   assert.equal(legado.itens.length, 1);
 });
 
+test("variacao monitorada usa o delta da lista completa", () => {
+  const ida = trecho({
+    ultimo_preco: 500,
+    variacao: -20,
+    precos: [480, 500],
+    serie: [
+      { codigo_consulta: "C0", processado_em: "2026-11-01T10:00:00", menor_preco: 480 },
+      { codigo_consulta: "C1", processado_em: "2026-12-01T10:00:00", menor_preco: 500 },
+    ],
+  });
+  const volta = trecho({
+    origem: "SAO",
+    destino: "SJP",
+    data_voo: "2027-06-25",
+    data_voo_label: "25/06/2027",
+    ultimo_preco: 700,
+    variacao: 10,
+    precos: [690, 700],
+    serie: [
+      { codigo_consulta: "C0", processado_em: "2026-11-01T10:00:00", menor_preco: 690 },
+      { codigo_consulta: "C1", processado_em: "2026-12-01T10:00:00", menor_preco: 700 },
+    ],
+  });
+  const itemIda = { id: Nas.idTrecho(ida), tipo: "trecho", preco_original: 999, ultimo_preco: 100 };
+
+  const queda = Nas.variacaoDaLista(itemIda, [trecho({ ultimo_preco: 720, variacao: -80 })]);
+  assert.equal(queda.absoluta, -80);
+  assert.equal(queda.percentual, -10);
+
+  const igual = Nas.variacaoDaLista(itemIda, [trecho({ ultimo_preco: 200, variacao: 0 })]);
+  assert.equal(igual.absoluta, 0);
+  assert.equal(igual.percentual, 0);
+
+  const alta = Nas.variacaoDaLista(itemIda, [trecho({ ultimo_preco: 250, variacao: 50 })]);
+  assert.equal(alta.absoluta, 50);
+  assert.equal(alta.percentual, 25);
+
+  const semAnterior = Nas.variacaoDaLista(itemIda, [trecho({ ultimo_preco: 40, variacao: 40 })]);
+  assert.equal(semAnterior.absoluta, 40);
+  assert.equal(semAnterior.percentual, null);
+
+  const ausente = Nas.variacaoDaLista(itemIda, [trecho({ origem: "CWB", destino: "GRU", variacao: -30, ultimo_preco: 100 })]);
+  assert.deepEqual(ausente, { absoluta: null, percentual: null });
+
+  const semDelta = Nas.variacaoDaLista(itemIda, [trecho({ ultimo_preco: 200, variacao: null })]);
+  assert.deepEqual(semDelta, { absoluta: null, percentual: null });
+
+  const pernaAgrupada = Nas.variacaoDaLista(itemIda, [ida, volta]);
+  assert.equal(pernaAgrupada.absoluta, -20);
+  assert.equal(pernaAgrupada.percentual, -3.85);
+
+  const grupo = Nas.agruparTrechos([ida, volta]).find((entrada) => entrada.tipo === "grupo");
+  const rota = Nas.variacaoDaLista({ id: grupo.id, tipo: "grupo", preco_original: 50, ultimo_preco: 10 }, [ida, volta]);
+  assert.equal(grupo.variacao, 30);
+  assert.equal(rota.absoluta, 30);
+  assert.equal(rota.percentual, 2.56);
+
+  const rotaIncompleta = Nas.variacaoDaLista({ id: grupo.id, tipo: "grupo" }, [ida]);
+  assert.deepEqual(rotaIncompleta, { absoluta: null, percentual: null });
+});
+
 test("ordenacao da watchlist por queda percentual", () => {
   const itens = [
     { preco_original: 100, ultimo_preco: 110, data_voo: "2027-01-01" },
@@ -133,7 +194,9 @@ test("ordenacao da watchlist por queda percentual", () => {
 
 test("css mobile mantem o mini grafico de historico", () => {
   const html = readFileSync(new URL("../web/index.html", import.meta.url), "utf8");
-  const mobile = html.slice(html.lastIndexOf("@media (max-width: 720px)"));
+  const inicio = html.indexOf("@media (max-width: 720px)");
+  const seguinte = html.indexOf("@media", inicio + 10);
+  const mobile = html.slice(inicio, seguinte === -1 ? undefined : seguinte);
   assert.match(mobile, /\.col-historico/);
   assert.doesNotMatch(mobile, /\.col-optional\s*\{\s*display:\s*none/);
   assert.match(mobile, /#tabela td\.col-historico \.spark/);

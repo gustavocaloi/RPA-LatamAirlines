@@ -167,6 +167,28 @@
     return { absoluta, percentual };
   }
 
+  function fonteVariacaoLista(item, trechos) {
+    if (!item || typeof item.id !== "string") return null;
+    const lista = Array.isArray(trechos) ? trechos : [];
+    if (item.tipo === "grupo" || item.id.startsWith("grupo:")) {
+      return agruparTrechos(lista).find((entrada) => entrada.id === item.id) || null;
+    }
+    return lista.find((trecho) => idTrecho(trecho) === item.id) || null;
+  }
+
+  function variacaoDaLista(item, trechos) {
+    const fonte = fonteVariacaoLista(item, trechos);
+    if (!fonte || fonte.variacao == null || !Number.isFinite(Number(fonte.variacao))) {
+      return { absoluta: null, percentual: null };
+    }
+    const absoluta = round2(fonte.variacao);
+    const atual = Number(fonte.ultimo_preco);
+    if (!Number.isFinite(atual)) return { absoluta, percentual: null };
+    const anterior = round2(atual - absoluta);
+    const percentual = anterior === 0 ? null : round2((absoluta / anterior) * 100);
+    return { absoluta, percentual };
+  }
+
   function itemDeTrecho(trecho) {
     return {
       id: idTrecho(trecho),
@@ -409,6 +431,7 @@
     calendarioMes,
     intensidade,
     variacaoPreco,
+    variacaoDaLista,
     itemDeTrecho,
     itemDeGrupo,
     normalizar,

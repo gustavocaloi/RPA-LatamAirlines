@@ -151,7 +151,7 @@ A pagina tem quatro abas, sem nova consulta ao trocar de aba:
 - **Calendario:** menor preco real de cada dia. Dia sem linha no CSV aparece como sem informacao.
 - **Datas monitoradas:** watchlist no `localStorage` do navegador (`nas-asas-da-tam.watchlist`, versao 1). O preco original e o do momento em que o item foi marcado. O preco atual so muda quando uma consulta compativel devolve valor real. O historico inicial usa a serie ja observada no CSV.
 
-A base nao tem horario de voo, apenas a data. Alertas de preco-alvo aparecem na propria pagina; nao ha notificacao externa.
+A base nao tem horario de voo, apenas a data. Nao ha notificacao externa.
 
 Testes:
 
