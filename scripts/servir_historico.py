@@ -31,6 +31,8 @@ STATIC_FILES = {
     "/favicon.png": ("favicon.png", "image/png"),
     "/favicon.svg": ("favicon.svg", "image/svg+xml"),
     "/apple-touch-icon.png": ("apple-touch-icon.png", "image/png"),
+    "/nasas.js": ("nasas.js", "text/javascript; charset=utf-8"),
+    "/nasas-ui.js": ("nasas-ui.js", "text/javascript; charset=utf-8"),
 }
 
 
@@ -144,11 +146,20 @@ def serializar_trecho(
     minimo = min(ordenada, key=lambda item: (item.menor_preco, item.processed_at))
     maximo = max(ordenada, key=lambda item: (item.menor_preco, item.processed_at))
     variacao_recente = observacoes[-1]["variacao"]
+    serie = [
+        {
+            "codigo_consulta": item["codigo_consulta"],
+            "processado_em": item["processado_em"],
+            "menor_preco": item["menor_preco"],
+        }
+        for item in observacoes
+    ]
     trecho = {
         "origem": origem,
         "destino": destino,
         "data_voo": parse_flight_date(data_voo).date().isoformat(),
         "data_voo_label": data_voo,
+        "codigo_consulta": ultimo.codigo_consulta,
         "ultimo_preco": dinheiro(ultimo.menor_preco),
         "preco_anterior": None if len(ordenada) < 2 else dinheiro(ordenada[-2].menor_preco),
         "variacao": variacao_recente,
@@ -167,6 +178,7 @@ def serializar_trecho(
         "preco_alvo_bom": dinheiro(ultimo.preco_alvo_bom),
         "preco_alvo_evitar": dinheiro(ultimo.preco_alvo_evitar),
         "precos": [item["menor_preco"] for item in observacoes],
+        "serie": serie,
     }
     if incluir_observacoes:
         trecho["observacoes"] = observacoes

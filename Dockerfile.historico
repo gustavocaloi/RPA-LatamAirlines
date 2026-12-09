@@ -10,7 +10,7 @@ RUN groupadd --gid 1001 app && \
     useradd --uid 1001 --gid app --create-home --shell /usr/sbin/nologin app
 
 COPY --chown=1001:1001 scripts/servir_historico.py scripts/resumir_resultado.py /app/scripts/
-COPY --chown=1001:1001 web/index.html web/favicon.svg web/favicon.png web/apple-touch-icon.png /app/web/
+COPY --chown=1001:1001 web/ /app/web/
 
 USER app
 
