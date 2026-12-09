@@ -144,12 +144,13 @@ no servidor: e um HTTP server simples servindo `web/index.html`.
 Abra `http://127.0.0.1:8765`. Por padrao le `resultado_voos.csv` do projeto
 (ou o path em `OUTPUT_CSV` / `--input`).
 
-A pagina tem quatro abas, sem nova consulta ao trocar de aba:
+A pagina tem cinco abas, sem nova consulta ao trocar de aba:
 
 - **Lista completa:** trechos como hoje, com mini grafico de historico tambem no mobile.
 - **Rotas agrupadas:** ida `SJP → SAO` e volta `SAO → SJP` da mesma `codigo_consulta` viram um item com a soma dos precos observados. Pernas de consultas diferentes nao sao somadas. Nao ha preco estimado.
 - **Calendario:** menor preco real de cada dia. Dia sem linha no CSV aparece como sem informacao.
 - **Datas monitoradas:** watchlist no `localStorage` do navegador (`nas-asas-da-tam.watchlist`, versao 1). O preco original e o do momento em que o item foi marcado. O preco atual so muda quando uma consulta compativel devolve valor real. O historico inicial usa a serie ja observada no CSV.
+- **MCP:** textos prontos para copiar (`mcp.json` e prompt do agente) apontando para o MCP publico na mesma origem (`/mcp`).
 
 A base nao tem horario de voo, apenas a data. Nao ha notificacao externa.
 
@@ -160,11 +161,19 @@ node --test tests/nasas.test.mjs
 python3 -m unittest tests/test_serie_historico.py
 ```
 
+### MCP (assistentes de IA)
+
+O servidor em `mcp-server/` expõe as mesmas consultas via [Model Context Protocol](https://modelcontextprotocol.io).
+No deploy Docker do `historico`, defina `NASAS_PUBLIC_BASE_URL` (URL publica sem barra final).
+O endpoint MCP fica em `{NASAS_PUBLIC_BASE_URL}/mcp` (proxy para o Bun interno); a aba **MCP** e `GET /api/config` expõem essa URL para copiar.
+Detalhes em [mcp-server/README.md](mcp-server/README.md).
+
 ### Docker / Compose / Swarm
 
 O servico `historico` esta no `docker-compose.yml` e no `docker-stack.yml`:
 
 - imagem: `busca-aereo-historico:latest` (`Dockerfile.historico`)
+- env: `NASAS_PUBLIC_BASE_URL` (dominio publico da UI/MCP), `OUTPUT_CSV`
 - porta publicada: `8765`
 - le o mesmo `resultado_voos.csv` gerado pelo processamento (`OUTPUT_CSV=/data/resultado_voos.csv`)
 

@@ -1,0 +1,23 @@
+{
+  "name": "nas-asas-da-tam-mcp",
+  "version": "1.0.0",
+  "description": "Servidor MCP para consultar histórico de tarifas Nas Asas da TAM",
+  "type": "module",
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "start:http": "bun run src/http-server.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "express": "^5.1.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/express": "^5.0.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "bun": ">=1.0.0"
+  }
+}

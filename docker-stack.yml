@@ -27,6 +27,7 @@ services:
     image: busca-aereo-historico:latest
     environment:
       OUTPUT_CSV: /data/resultado_voos.csv
+      NASAS_PUBLIC_BASE_URL: ${NASAS_PUBLIC_BASE_URL}
     volumes:
       - type: bind
         source: ${BUSCA_AEREO_DATA_DIR}

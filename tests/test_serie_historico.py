@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from servir_historico import build_payload  # noqa: E402
+from servir_historico import build_payload, montar_config_publica  # noqa: E402
 from resumir_resultado import ResultRow  # noqa: E402
 
 
@@ -38,6 +38,21 @@ class SerieHistoricoTest(unittest.TestCase):
         self.assertEqual([ponto["menor_preco"] for ponto in ida["serie"]], [210, 200])
         self.assertEqual(ida["precos"], [210, 200])
         self.assertEqual(len(payload["trechos"]), 2)
+
+    def test_config_publica_mcp_url(self):
+        import os
+
+        anterior = os.environ.get("NASAS_PUBLIC_BASE_URL")
+        try:
+            os.environ["NASAS_PUBLIC_BASE_URL"] = "https://nasasasdatam.adsbdb.com.br"
+            cfg = montar_config_publica()
+            self.assertEqual(cfg["public_base_url"], "https://nasasasdatam.adsbdb.com.br")
+            self.assertEqual(cfg["mcp_url"], "https://nasasasdatam.adsbdb.com.br/mcp")
+        finally:
+            if anterior is None:
+                os.environ.pop("NASAS_PUBLIC_BASE_URL", None)
+            else:
+                os.environ["NASAS_PUBLIC_BASE_URL"] = anterior
 
 
 if __name__ == "__main__":
