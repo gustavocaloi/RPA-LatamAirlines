@@ -1,316 +1,406 @@
 *Resumo de precos*
-Atualizado em: 15/10/2026 10:46
-Comparado com: 12/10/2026 21:28
+Atualizado em: 08/12/2026 23:10
+Comparado com: 04/12/2026 13:12
 
 *Panorama*
-- Trechos mais baixos: 13
-- Trechos mais altos: 55
-- Trechos sem alteracao: 0
-- Trechos sem historico: 0
+- Trechos mais baixos: 14
+- Trechos mais altos: 65
+- Trechos sem alteracao: 1
+- Trechos sem historico: 8
 
 *Voos*
-*19/10/2026 a 23/10/2026*
-- Ida: SJP -> SAO (19/10/2026)
-  🔴 Mais alto +BRL 203.66 | de BRL 741.39 para BRL 945.05
-  📉 Preço alvo: 🚫 Evitar: BRL 945.05 (acima de BRL 400.00)
-- Volta: SAO -> SJP (23/10/2026)
-  🔴 Mais alto +BRL 367.22 | de BRL 350.05 para BRL 717.27
-  📉 Preço alvo: 🚫 Evitar: BRL 717.27 (acima de BRL 400.00)
-- Total ida e volta: 🚫 Evitar: BRL 1662.32 (acima de BRL 800.00)
-
-*26/10/2026 a 30/10/2026*
-- Ida: SJP -> SAO (26/10/2026)
-  🔴 Mais alto +BRL 555.51 | de BRL 387.14 para BRL 942.65
-  📉 Preço alvo: 🚫 Evitar: BRL 942.65 (acima de BRL 400.00)
-- Volta: SAO -> SJP (30/10/2026)
-  🔴 Mais alto +BRL 313.51 | de BRL 480.55 para BRL 794.06
-  📉 Preço alvo: 🚫 Evitar: BRL 794.06 (acima de BRL 400.00)
-- Total ida e volta: 🚫 Evitar: BRL 1736.71 (acima de BRL 800.00)
-
-*02/11/2026 a 06/11/2026*
-- Ida: SJP -> SAO (02/11/2026)
-  🔴 Mais alto +BRL 10.21 | de BRL 298.04 para BRL 308.25
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 308.25 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Volta: SAO -> SJP (06/11/2026)
-  🔴 Mais alto +BRL 115.52 | de BRL 220.45 para BRL 335.97
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 335.97 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 644.22 (bom até BRL 520.00; evitar acima de BRL 800.00)
-
-*09/11/2026 a 13/11/2026*
-- Ida: SJP -> SAO (09/11/2026)
-  🔴 Mais alto +BRL 112.81 | de BRL 195.44 para BRL 308.25
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 308.25 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Volta: SAO -> SJP (13/11/2026)
-  🔴 Mais alto +BRL 86.42 | de BRL 220.45 para BRL 306.87
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 306.87 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 615.12 (bom até BRL 520.00; evitar acima de BRL 800.00)
-
-*16/11/2026 a 20/11/2026*
-- Ida: SJP -> SAO (16/11/2026)
-  🔴 Mais alto +BRL 10.21 | de BRL 298.04 para BRL 308.25
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 308.25 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Volta: SAO -> SJP (20/11/2026)
-  🟢 Mais baixo -BRL 185.38 | de BRL 492.25 para BRL 306.87
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 306.87 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 615.12 (bom até BRL 520.00; evitar acima de BRL 800.00)
-
-*23/11/2026 a 27/11/2026*
-- Ida: SJP -> SAO (23/11/2026)
-  🔴 Mais alto +BRL 55.41 | de BRL 501.64 para BRL 557.05
-  📉 Preço alvo: 🚫 Evitar: BRL 557.05 (acima de BRL 400.00)
-- Volta: SAO -> SJP (27/11/2026)
-  🔴 Mais alto +BRL 86.42 | de BRL 220.45 para BRL 306.87
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 306.87 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: 🚫 Evitar: BRL 863.92 (acima de BRL 800.00)
-
-*30/11/2026 a 04/12/2026*
-- Ida: SJP -> SAO (30/11/2026)
-  🔴 Mais alto +BRL 73.59 | de BRL 195.44 para BRL 269.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 269.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Volta: SAO -> SJP (04/12/2026)
-  🔴 Mais alto +BRL 95.22 | de BRL 238.04 para BRL 333.26
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 333.26 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 602.29 (bom até BRL 520.00; evitar acima de BRL 800.00)
-
-*07/12/2026 a 11/12/2026*
-- Ida: SJP -> SAO (07/12/2026)
-  🔴 Mais alto +BRL 56.00 | de BRL 213.03 para BRL 269.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 269.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Volta: SAO -> SJP (11/12/2026)
-  🔴 Mais alto +BRL 68.83 | de BRL 238.04 para BRL 306.87
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 306.87 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 575.90 (bom até BRL 520.00; evitar acima de BRL 800.00)
-
 *14/12/2026 a 18/12/2026*
 - Ida: SJP -> SAO (14/12/2026)
-  🔴 Mais alto +BRL 56.00 | de BRL 213.03 para BRL 269.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 269.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+  🟢 Mais baixo -BRL 1065.00 | de BRL 2539.03 para BRL 1474.03
+  📉 Preço alvo: 🚫 Evitar: BRL 1474.03 (acima de BRL 400.00)
 - Volta: SAO -> SJP (18/12/2026)
-  🔴 Mais alto +BRL 107.22 | de BRL 238.04 para BRL 345.26
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 345.26 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 614.29 (bom até BRL 520.00; evitar acima de BRL 800.00)
+  🔴 Mais alto +BRL 550.84 | de BRL 1020.04 para BRL 1570.88
+  📉 Preço alvo: 🚫 Evitar: BRL 1570.88 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 3044.91 (acima de BRL 800.00)
 
 *21/12/2026 a 25/12/2026*
 - Ida: SJP -> SAO (21/12/2026)
-  🔴 Mais alto +BRL 56.00 | de BRL 213.03 para BRL 269.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 269.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+  🔴 Mais alto +BRL 125.00 | de BRL 726.03 para BRL 851.03
+  📉 Preço alvo: 🚫 Evitar: BRL 851.03 (acima de BRL 400.00)
 - Volta: SAO -> SJP (25/12/2026)
-  🔴 Mais alto +BRL 70.42 | de BRL 410.04 para BRL 480.46
-  📉 Preço alvo: 🚫 Evitar: BRL 480.46 (acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 749.49 (bom até BRL 520.00; evitar acima de BRL 800.00)
+  🔴 Mais alto +BRL 240.61 | de BRL 204.04 para BRL 444.65
+  📉 Preço alvo: 🚫 Evitar: BRL 444.65 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 1295.68 (acima de BRL 800.00)
 
 *04/01/2027 a 08/01/2027*
 - Ida: SJP -> SAO (04/01/2027)
-  🔴 Mais alto +BRL 42.02 | de BRL 515.03 para BRL 557.05
-  📉 Preço alvo: 🚫 Evitar: BRL 557.05 (acima de BRL 400.00)
+  🔴 Mais alto +BRL 69.00 | de BRL 516.03 para BRL 585.03
+  📉 Preço alvo: 🚫 Evitar: BRL 585.03 (acima de BRL 400.00)
 - Volta: SAO -> SJP (08/01/2027)
-  🔴 Mais alto +BRL 80.83 | de BRL 238.04 para BRL 318.87
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 318.87 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: 🚫 Evitar: BRL 875.92 (acima de BRL 800.00)
+  🔴 Mais alto +BRL 180.61 | de BRL 204.04 para BRL 384.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 969.68 (acima de BRL 800.00)
 
 *11/01/2027 a 15/01/2027*
 - Ida: SJP -> SAO (11/01/2027)
-  🔴 Mais alto +BRL 56.00 | de BRL 213.03 para BRL 269.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 269.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+  🔴 Mais alto +BRL 413.83 | de BRL 215.03 para BRL 628.86
+  📉 Preço alvo: 🚫 Evitar: BRL 628.86 (acima de BRL 400.00)
 - Volta: SAO -> SJP (15/01/2027)
-  🔴 Mais alto +BRL 82.22 | de BRL 232.65 para BRL 314.87
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 314.87 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 583.90 (bom até BRL 520.00; evitar acima de BRL 800.00)
+  🔴 Mais alto +BRL 180.61 | de BRL 204.04 para BRL 384.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 1013.51 (acima de BRL 800.00)
 
 *18/01/2027 a 22/01/2027*
 - Ida: SJP -> SAO (18/01/2027)
-  🔴 Mais alto +BRL 8.02 | de BRL 213.03 para BRL 221.05
-  📉 Preço alvo: 🔥 Excelente: BRL 221.05 (até BRL 230.00)
+  🔴 Mais alto +BRL 32.09 | de BRL 413.94 para BRL 446.03
+  📉 Preço alvo: 🚫 Evitar: BRL 446.03 (acima de BRL 400.00)
 - Volta: SAO -> SJP (22/01/2027)
-  🟢 Mais baixo -BRL 18.37 | de BRL 238.04 para BRL 219.67
-  📉 Preço alvo: 🔥 Excelente: BRL 219.67 (até BRL 230.00)
-- Total ida e volta: 🔥 Excelente: BRL 440.72 (até BRL 460.00)
+  🔴 Mais alto +BRL 267.00 | de BRL 204.04 para BRL 471.04
+  📉 Preço alvo: 🚫 Evitar: BRL 471.04 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 917.07 (acima de BRL 800.00)
 
 *25/01/2027 a 29/01/2027*
 - Ida: SJP -> SAO (25/01/2027)
-  🔴 Mais alto +BRL 8.02 | de BRL 213.03 para BRL 221.05
-  📉 Preço alvo: 🔥 Excelente: BRL 221.05 (até BRL 230.00)
-- Volta: SAO -> SJP (29/01/2027)
-  🟢 Mais baixo -BRL 12.98 | de BRL 232.65 para BRL 219.67
-  📉 Preço alvo: 🔥 Excelente: BRL 219.67 (até BRL 230.00)
-- Total ida e volta: 🔥 Excelente: BRL 440.72 (até BRL 460.00)
-
-*01/02/2027 a 05/02/2027*
-- Ida: SJP -> SAO (01/02/2027)
-  🔴 Mais alto +BRL 8.02 | de BRL 213.03 para BRL 221.05
-  📉 Preço alvo: 🔥 Excelente: BRL 221.05 (até BRL 230.00)
-- Volta: SAO -> SJP (05/02/2027)
-  🟢 Mais baixo -BRL 41.33 | de BRL 261.00 para BRL 219.67
-  📉 Preço alvo: 🔥 Excelente: BRL 219.67 (até BRL 230.00)
-- Total ida e volta: 🔥 Excelente: BRL 440.72 (até BRL 460.00)
-
-*08/02/2027 a 12/02/2027*
-- Ida: SJP -> SAO (08/02/2027)
-  🔴 Mais alto +BRL 8.02 | de BRL 213.03 para BRL 221.05
-  📉 Preço alvo: 🔥 Excelente: BRL 221.05 (até BRL 230.00)
-- Volta: SAO -> SJP (12/02/2027)
-  🟢 Mais baixo -BRL 13.57 | de BRL 233.24 para BRL 219.67
-  📉 Preço alvo: 🔥 Excelente: BRL 219.67 (até BRL 230.00)
-- Total ida e volta: 🔥 Excelente: BRL 440.72 (até BRL 460.00)
-
-*15/02/2027 a 19/02/2027*
-- Ida: SJP -> SAO (15/02/2027)
-  🟢 Mais baixo -BRL 12.98 | de BRL 234.03 para BRL 221.05
-  📉 Preço alvo: 🔥 Excelente: BRL 221.05 (até BRL 230.00)
-- Volta: SAO -> SJP (19/02/2027)
-  🟢 Mais baixo -BRL 12.98 | de BRL 232.65 para BRL 219.67
-  📉 Preço alvo: 🔥 Excelente: BRL 219.67 (até BRL 230.00)
-- Total ida e volta: 🔥 Excelente: BRL 440.72 (até BRL 460.00)
-
-*22/02/2027 a 26/02/2027*
-- Ida: SJP -> SAO (22/02/2027)
-  🔴 Mais alto +BRL 8.02 | de BRL 213.03 para BRL 221.05
-  📉 Preço alvo: 🔥 Excelente: BRL 221.05 (até BRL 230.00)
-- Volta: SAO -> SJP (26/02/2027)
-  🟢 Mais baixo -BRL 11.02 | de BRL 238.04 para BRL 227.02
-  📉 Preço alvo: 🔥 Excelente: BRL 227.02 (até BRL 230.00)
-- Total ida e volta: 🔥 Excelente: BRL 448.07 (até BRL 460.00)
-
-*01/03/2027 a 05/03/2027*
-- Ida: SJP -> SAO (01/03/2027)
-  🟢 Mais baixo -BRL 108.98 | de BRL 330.03 para BRL 221.05
-  📉 Preço alvo: 🔥 Excelente: BRL 221.05 (até BRL 230.00)
-- Volta: SAO -> SJP (05/03/2027)
-  🟢 Mais baixo -BRL 12.98 | de BRL 232.65 para BRL 219.67
-  📉 Preço alvo: 🔥 Excelente: BRL 219.67 (até BRL 230.00)
-- Total ida e volta: 🔥 Excelente: BRL 440.72 (até BRL 460.00)
-
-*08/03/2027 a 12/03/2027*
-- Ida: SJP -> SAO (08/03/2027)
-  🔴 Mais alto +BRL 8.02 | de BRL 213.03 para BRL 221.05
-  📉 Preço alvo: 🔥 Excelente: BRL 221.05 (até BRL 230.00)
-- Volta: SAO -> SJP (12/03/2027)
-  🟢 Mais baixo -BRL 12.98 | de BRL 232.65 para BRL 219.67
-  📉 Preço alvo: 🔥 Excelente: BRL 219.67 (até BRL 230.00)
-- Total ida e volta: 🔥 Excelente: BRL 440.72 (até BRL 460.00)
-
-*15/03/2027 a 19/03/2027*
-- Ida: SJP -> SAO (15/03/2027)
-  🟢 Mais baixo -BRL 108.43 | de BRL 330.03 para BRL 221.60
-  📉 Preço alvo: 🔥 Excelente: BRL 221.60 (até BRL 230.00)
-- Volta: SAO -> SJP (19/03/2027)
-  🟢 Mais baixo -BRL 18.37 | de BRL 238.04 para BRL 219.67
-  📉 Preço alvo: 🔥 Excelente: BRL 219.67 (até BRL 230.00)
-- Total ida e volta: 🔥 Excelente: BRL 441.27 (até BRL 460.00)
-
-*22/03/2027 a 26/03/2027*
-- Ida: SJP -> SAO (22/03/2027)
-  🔴 Mais alto +BRL 8.02 | de BRL 213.03 para BRL 221.05
-  📉 Preço alvo: 🔥 Excelente: BRL 221.05 (até BRL 230.00)
-- Volta: SAO -> SJP (26/03/2027)
-  🔴 Mais alto +BRL 43.62 | de BRL 513.65 para BRL 557.27
-  📉 Preço alvo: 🚫 Evitar: BRL 557.27 (acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 778.32 (bom até BRL 520.00; evitar acima de BRL 800.00)
-
-*29/03/2027 a 02/04/2027*
-- Ida: SJP -> SAO (29/03/2027)
-  🔴 Mais alto +BRL 42.02 | de BRL 515.03 para BRL 557.05
-  📉 Preço alvo: 🚫 Evitar: BRL 557.05 (acima de BRL 400.00)
-- Volta: SAO -> SJP (02/04/2027)
-  🔴 Mais alto +BRL 125.61 | de BRL 259.04 para BRL 384.65
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: 🚫 Evitar: BRL 941.70 (acima de BRL 800.00)
-
-*05/04/2027 a 09/04/2027*
-- Ida: SJP -> SAO (05/04/2027)
-  🔴 Mais alto +BRL 147.00 | de BRL 234.03 para BRL 381.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 381.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Volta: SAO -> SJP (09/04/2027)
-  🔴 Mais alto +BRL 152.00 | de BRL 232.65 para BRL 384.65
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 765.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
-
-*12/04/2027 a 16/04/2027*
-- Ida: SJP -> SAO (12/04/2027)
-  🔴 Mais alto +BRL 147.00 | de BRL 234.03 para BRL 381.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 381.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Volta: SAO -> SJP (16/04/2027)
-  🔴 Mais alto +BRL 152.00 | de BRL 232.65 para BRL 384.65
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 765.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
-
-*19/04/2027 a 23/04/2027*
-- Ida: SJP -> SAO (19/04/2027)
-  🔴 Mais alto +BRL 147.00 | de BRL 234.03 para BRL 381.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 381.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Volta: SAO -> SJP (23/04/2027)
-  🔴 Mais alto +BRL 152.00 | de BRL 232.65 para BRL 384.65
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 765.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
-
-*26/04/2027 a 30/04/2027*
-- Ida: SJP -> SAO (26/04/2027)
-  🔴 Mais alto +BRL 147.00 | de BRL 234.03 para BRL 381.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 381.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Volta: SAO -> SJP (30/04/2027)
-  🔴 Mais alto +BRL 152.00 | de BRL 232.65 para BRL 384.65
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 765.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
-
-*03/05/2027 a 07/05/2027*
-- Ida: SJP -> SAO (03/05/2027)
-  🔴 Mais alto +BRL 1.00 | de BRL 385.03 para BRL 386.03
+  🔴 Mais alto +BRL 171.00 | de BRL 215.03 para BRL 386.03
   📉 Preço alvo: ⚠️ Acima do bom: BRL 386.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Volta: SAO -> SJP (07/05/2027)
-  🔴 Mais alto +BRL 152.00 | de BRL 232.65 para BRL 384.65
+- Volta: SAO -> SJP (29/01/2027)
+  🔴 Mais alto +BRL 180.61 | de BRL 204.04 para BRL 384.65
   📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
 - Total ida e volta: ⚠️ Acima do bom: BRL 770.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
 
+*01/02/2027 a 05/02/2027*
+- Ida: SJP -> SAO (01/02/2027)
+  🔴 Mais alto +BRL 207.00 | de BRL 179.03 para BRL 386.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 386.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (05/02/2027)
+  🔴 Mais alto +BRL 238.44 | de BRL 251.06 para BRL 489.50
+  📉 Preço alvo: 🚫 Evitar: BRL 489.50 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 875.53 (acima de BRL 800.00)
+
+*08/02/2027 a 12/02/2027*
+- Ida: SJP -> SAO (08/02/2027)
+  🔴 Mais alto +BRL 9.00 | de BRL 179.03 para BRL 188.03
+  📉 Preço alvo: 🔥 Excelente: BRL 188.03 (até BRL 230.00)
+- Volta: SAO -> SJP (12/02/2027)
+  ⚪ Igual | BRL 186.65
+  📉 Preço alvo: 🔥 Excelente: BRL 186.65 (até BRL 230.00)
+- Total ida e volta: 🔥 Excelente: BRL 374.68 (até BRL 460.00)
+
+*15/02/2027 a 19/02/2027*
+- Ida: SJP -> SAO (15/02/2027)
+  🔴 Mais alto +BRL 120.07 | de BRL 215.03 para BRL 335.10
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 335.10 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (19/02/2027)
+  🔴 Mais alto +BRL 127.61 | de BRL 204.04 para BRL 331.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 331.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 666.75 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*22/02/2027 a 26/02/2027*
+- Ida: SJP -> SAO (22/02/2027)
+  🔴 Mais alto +BRL 140.19 | de BRL 215.03 para BRL 355.22
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 355.22 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (26/02/2027)
+  🔴 Mais alto +BRL 21.40 | de BRL 338.75 para BRL 360.15
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 360.15 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 715.37 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*01/03/2027 a 05/03/2027*
+- Ida: SJP -> SAO (01/03/2027)
+  🔴 Mais alto +BRL 143.74 | de BRL 215.03 para BRL 358.77
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 358.77 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (05/03/2027)
+  🔴 Mais alto +BRL 127.61 | de BRL 204.04 para BRL 331.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 331.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 690.42 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*08/03/2027 a 12/03/2027*
+- Ida: SJP -> SAO (08/03/2027)
+  🔴 Mais alto +BRL 98.47 | de BRL 215.03 para BRL 313.50
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 313.50 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (12/03/2027)
+  🔴 Mais alto +BRL 116.11 | de BRL 204.04 para BRL 320.15
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 320.15 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 633.65 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*15/03/2027 a 19/03/2027*
+- Ida: SJP -> SAO (15/03/2027)
+  🔴 Mais alto +BRL 134.47 | de BRL 179.03 para BRL 313.50
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 313.50 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (19/03/2027)
+  🔴 Mais alto +BRL 44.50 | de BRL 247.15 para BRL 291.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 291.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 605.15 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*22/03/2027 a 26/03/2027*
+- Ida: SJP -> SAO (22/03/2027)
+  🔴 Mais alto +BRL 78.00 | de BRL 215.03 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (26/03/2027)
+  🔴 Mais alto +BRL 70.89 | de BRL 220.76 para BRL 291.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 291.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 584.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*29/03/2027 a 02/04/2027*
+- Ida: SJP -> SAO (29/03/2027)
+  🟢 Mais baixo -BRL 24.67 | de BRL 467.03 para BRL 442.36
+  📉 Preço alvo: 🚫 Evitar: BRL 442.36 (acima de BRL 400.00)
+- Volta: SAO -> SJP (02/04/2027)
+  🔴 Mais alto +BRL 116.11 | de BRL 204.04 para BRL 320.15
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 320.15 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 762.51 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*05/04/2027 a 09/04/2027*
+- Ida: SJP -> SAO (05/04/2027)
+  🔴 Mais alto +BRL 77.29 | de BRL 215.74 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (09/04/2027)
+  🔴 Mais alto +BRL 116.11 | de BRL 204.04 para BRL 320.15
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 320.15 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 613.18 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*12/04/2027 a 16/04/2027*
+- Ida: SJP -> SAO (12/04/2027)
+  🔴 Mais alto +BRL 34.32 | de BRL 268.94 para BRL 303.26
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 303.26 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (16/04/2027)
+  🔴 Mais alto +BRL 97.84 | de BRL 204.04 para BRL 301.88
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 301.88 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 605.14 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*19/04/2027 a 23/04/2027*
+- Ida: SJP -> SAO (19/04/2027)
+  🔴 Mais alto +BRL 81.12 | de BRL 222.14 para BRL 303.26
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 303.26 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (23/04/2027)
+  🔴 Mais alto +BRL 116.11 | de BRL 204.04 para BRL 320.15
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 320.15 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 623.41 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*26/04/2027 a 30/04/2027*
+- Ida: SJP -> SAO (26/04/2027)
+  🔴 Mais alto +BRL 86.70 | de BRL 215.03 para BRL 301.73
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 301.73 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (30/04/2027)
+  🔴 Mais alto +BRL 116.11 | de BRL 204.04 para BRL 320.15
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 320.15 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 621.88 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*03/05/2027 a 07/05/2027*
+- Ida: SJP -> SAO (03/05/2027)
+  🔴 Mais alto +BRL 78.00 | de BRL 215.03 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (07/05/2027)
+  🔴 Mais alto +BRL 36.43 | de BRL 293.95 para BRL 330.38
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 330.38 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 623.41 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
 *10/05/2027 a 14/05/2027*
 - Ida: SJP -> SAO (10/05/2027)
-  🔴 Mais alto +BRL 147.00 | de BRL 234.03 para BRL 381.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 381.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+  🔴 Mais alto +BRL 78.00 | de BRL 215.03 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
 - Volta: SAO -> SJP (14/05/2027)
-  🔴 Mais alto +BRL 152.00 | de BRL 232.65 para BRL 384.65
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 765.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
+  🔴 Mais alto +BRL 80.11 | de BRL 240.04 para BRL 320.15
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 320.15 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 613.18 (bom até BRL 520.00; evitar acima de BRL 800.00)
 
 *17/05/2027 a 21/05/2027*
 - Ida: SJP -> SAO (17/05/2027)
-  🔴 Mais alto +BRL 147.00 | de BRL 234.03 para BRL 381.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 381.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+  🔴 Mais alto +BRL 70.89 | de BRL 222.14 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
 - Volta: SAO -> SJP (21/05/2027)
-  🔴 Mais alto +BRL 147.00 | de BRL 259.04 para BRL 406.04
-  📉 Preço alvo: 🚫 Evitar: BRL 406.04 (acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 787.07 (bom até BRL 520.00; evitar acima de BRL 800.00)
+  🔴 Mais alto +BRL 116.11 | de BRL 204.04 para BRL 320.15
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 320.15 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 613.18 (bom até BRL 520.00; evitar acima de BRL 800.00)
 
 *24/05/2027 a 28/05/2027*
 - Ida: SJP -> SAO (24/05/2027)
-  🔴 Mais alto +BRL 147.00 | de BRL 234.03 para BRL 381.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 381.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+  🔴 Mais alto +BRL 78.00 | de BRL 215.03 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
 - Volta: SAO -> SJP (28/05/2027)
-  🔴 Mais alto +BRL 107.00 | de BRL 580.65 para BRL 687.65
-  📉 Preço alvo: 🚫 Evitar: BRL 687.65 (acima de BRL 400.00)
-- Total ida e volta: 🚫 Evitar: BRL 1068.68 (acima de BRL 800.00)
+  🟢 Mais baixo -BRL 38.89 | de BRL 492.04 para BRL 453.15
+  📉 Preço alvo: 🚫 Evitar: BRL 453.15 (acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 746.18 (bom até BRL 520.00; evitar acima de BRL 800.00)
 
 *31/05/2027 a 04/06/2027*
 - Ida: SJP -> SAO (31/05/2027)
-  🔴 Mais alto +BRL 147.00 | de BRL 234.03 para BRL 381.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 381.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+  🟢 Mais baixo -BRL 174.00 | de BRL 467.03 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
 - Volta: SAO -> SJP (04/06/2027)
-  🔴 Mais alto +BRL 152.00 | de BRL 232.65 para BRL 384.65
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 765.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
+  🟢 Mais baixo -BRL 38.89 | de BRL 492.04 para BRL 453.15
+  📉 Preço alvo: 🚫 Evitar: BRL 453.15 (acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 746.18 (bom até BRL 520.00; evitar acima de BRL 800.00)
 
 *07/06/2027 a 11/06/2027*
 - Ida: SJP -> SAO (07/06/2027)
-  🔴 Mais alto +BRL 51.00 | de BRL 330.03 para BRL 381.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 381.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+  🟢 Mais baixo -BRL 41.00 | de BRL 467.03 para BRL 426.03
+  📉 Preço alvo: 🚫 Evitar: BRL 426.03 (acima de BRL 400.00)
 - Volta: SAO -> SJP (11/06/2027)
-  🔴 Mais alto +BRL 152.00 | de BRL 232.65 para BRL 384.65
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 765.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
+  🔴 Mais alto +BRL 87.61 | de BRL 204.04 para BRL 291.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 291.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 717.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
 
 *14/06/2027 a 18/06/2027*
 - Ida: SJP -> SAO (14/06/2027)
-  🔴 Mais alto +BRL 147.00 | de BRL 234.03 para BRL 381.03
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 381.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+  🟢 Mais baixo -BRL 41.00 | de BRL 467.03 para BRL 426.03
+  📉 Preço alvo: 🚫 Evitar: BRL 426.03 (acima de BRL 400.00)
 - Volta: SAO -> SJP (18/06/2027)
-  🔴 Mais alto +BRL 152.00 | de BRL 232.65 para BRL 384.65
-  📉 Preço alvo: ⚠️ Acima do bom: BRL 384.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
-- Total ida e volta: ⚠️ Acima do bom: BRL 765.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
+  🔴 Mais alto +BRL 80.11 | de BRL 240.04 para BRL 320.15
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 320.15 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 746.18 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*21/06/2027 a 25/06/2027*
+- Ida: SJP -> SAO (21/06/2027)
+  🔴 Mais alto +BRL 78.00 | de BRL 215.03 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (25/06/2027)
+  🔴 Mais alto +BRL 80.11 | de BRL 240.04 para BRL 320.15
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 320.15 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 613.18 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*28/06/2027 a 02/07/2027*
+- Ida: SJP -> SAO (28/06/2027)
+  🔴 Mais alto +BRL 78.00 | de BRL 215.03 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (02/07/2027)
+  🔴 Mais alto +BRL 69.00 | de BRL 514.65 para BRL 583.65
+  📉 Preço alvo: 🚫 Evitar: BRL 583.65 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 876.68 (acima de BRL 800.00)
+
+*05/07/2027 a 09/07/2027*
+- Ida: SJP -> SAO (05/07/2027)
+  🔴 Mais alto +BRL 69.00 | de BRL 516.03 para BRL 585.03
+  📉 Preço alvo: 🚫 Evitar: BRL 585.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (09/07/2027)
+  🔴 Mais alto +BRL 69.00 | de BRL 514.65 para BRL 583.65
+  📉 Preço alvo: 🚫 Evitar: BRL 583.65 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 1168.68 (acima de BRL 800.00)
+
+*12/07/2027 a 16/07/2027*
+- Ida: SJP -> SAO (12/07/2027)
+  🔴 Mais alto +BRL 69.00 | de BRL 516.03 para BRL 585.03
+  📉 Preço alvo: 🚫 Evitar: BRL 585.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (16/07/2027)
+  🔴 Mais alto +BRL 69.00 | de BRL 514.65 para BRL 583.65
+  📉 Preço alvo: 🚫 Evitar: BRL 583.65 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 1168.68 (acima de BRL 800.00)
+
+*19/07/2027 a 23/07/2027*
+- Ida: SJP -> SAO (19/07/2027)
+  🔴 Mais alto +BRL 69.00 | de BRL 516.03 para BRL 585.03
+  📉 Preço alvo: 🚫 Evitar: BRL 585.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (23/07/2027)
+  🔴 Mais alto +BRL 69.00 | de BRL 514.65 para BRL 583.65
+  📉 Preço alvo: 🚫 Evitar: BRL 583.65 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 1168.68 (acima de BRL 800.00)
+
+*26/07/2027 a 30/07/2027*
+- Ida: SJP -> SAO (26/07/2027)
+  🔴 Mais alto +BRL 69.00 | de BRL 516.03 para BRL 585.03
+  📉 Preço alvo: 🚫 Evitar: BRL 585.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (30/07/2027)
+  🔴 Mais alto +BRL 69.00 | de BRL 514.65 para BRL 583.65
+  📉 Preço alvo: 🚫 Evitar: BRL 583.65 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 1168.68 (acima de BRL 800.00)
+
+*02/08/2027 a 06/08/2027*
+- Ida: SJP -> SAO (02/08/2027)
+  🟢 Mais baixo -BRL 41.00 | de BRL 467.03 para BRL 426.03
+  📉 Preço alvo: 🚫 Evitar: BRL 426.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (06/08/2027)
+  🟢 Mais baixo -BRL 41.00 | de BRL 465.65 para BRL 424.65
+  📉 Preço alvo: 🚫 Evitar: BRL 424.65 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 850.68 (acima de BRL 800.00)
+
+*09/08/2027 a 13/08/2027*
+- Ida: SJP -> SAO (09/08/2027)
+  🟢 Mais baixo -BRL 41.00 | de BRL 467.03 para BRL 426.03
+  📉 Preço alvo: 🚫 Evitar: BRL 426.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (13/08/2027)
+  🟢 Mais baixo -BRL 38.89 | de BRL 492.04 para BRL 453.15
+  📉 Preço alvo: 🚫 Evitar: BRL 453.15 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 879.18 (acima de BRL 800.00)
+
+*16/08/2027 a 20/08/2027*
+- Ida: SJP -> SAO (16/08/2027)
+  🟢 Mais baixo -BRL 41.00 | de BRL 467.03 para BRL 426.03
+  📉 Preço alvo: 🚫 Evitar: BRL 426.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (20/08/2027)
+  🔴 Mais alto +BRL 33.00 | de BRL 258.65 para BRL 291.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 291.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 717.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*23/08/2027 a 27/08/2027*
+- Ida: SJP -> SAO (23/08/2027)
+  🔴 Mais alto +BRL 166.00 | de BRL 260.03 para BRL 426.03
+  📉 Preço alvo: 🚫 Evitar: BRL 426.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (27/08/2027)
+  🟢 Mais baixo -BRL 174.00 | de BRL 465.65 para BRL 291.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 291.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 717.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*30/08/2027 a 03/09/2027*
+- Ida: SJP -> SAO (30/08/2027)
+  🔴 Mais alto +BRL 78.00 | de BRL 215.03 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (03/09/2027)
+  🔴 Mais alto +BRL 62.00 | de BRL 583.65 para BRL 645.65
+  📉 Preço alvo: 🚫 Evitar: BRL 645.65 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 938.68 (acima de BRL 800.00)
+
+*06/09/2027 a 10/09/2027*
+- Ida: SJP -> SAO (06/09/2027)
+  🔴 Mais alto +BRL 62.00 | de BRL 585.03 para BRL 647.03
+  📉 Preço alvo: 🚫 Evitar: BRL 647.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (10/09/2027)
+  🔴 Mais alto +BRL 33.00 | de BRL 258.65 para BRL 291.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 291.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 938.68 (acima de BRL 800.00)
+
+*13/09/2027 a 17/09/2027*
+- Ida: SJP -> SAO (13/09/2027)
+  🔴 Mais alto +BRL 33.00 | de BRL 260.03 para BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (17/09/2027)
+  🔴 Mais alto +BRL 33.00 | de BRL 258.65 para BRL 291.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 291.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 584.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*20/09/2027 a 24/09/2027*
+- Ida: SJP -> SAO (20/09/2027)
+  🔴 Mais alto +BRL 166.00 | de BRL 260.03 para BRL 426.03
+  📉 Preço alvo: 🚫 Evitar: BRL 426.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (24/09/2027)
+  🟢 Mais baixo -BRL 41.00 | de BRL 465.65 para BRL 424.65
+  📉 Preço alvo: 🚫 Evitar: BRL 424.65 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 850.68 (acima de BRL 800.00)
+
+*27/09/2027 a 01/10/2027*
+- Ida: SJP -> SAO (27/09/2027)
+  🆕 Sem historico | BRL 426.03
+  📉 Preço alvo: 🚫 Evitar: BRL 426.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (01/10/2027)
+  🆕 Sem historico | BRL 291.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 291.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 717.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
+
+*04/10/2027 a 08/10/2027*
+- Ida: SJP -> SAO (04/10/2027)
+  🆕 Sem historico | BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (08/10/2027)
+  🆕 Sem historico | BRL 645.65
+  📉 Preço alvo: 🚫 Evitar: BRL 645.65 (acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 938.68 (acima de BRL 800.00)
+
+*11/10/2027 a 15/10/2027*
+- Ida: SJP -> SAO (11/10/2027)
+  🆕 Sem historico | BRL 647.03
+  📉 Preço alvo: 🚫 Evitar: BRL 647.03 (acima de BRL 400.00)
+- Volta: SAO -> SJP (15/10/2027)
+  🆕 Sem historico | BRL 291.65
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 291.65 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Total ida e volta: 🚫 Evitar: BRL 938.68 (acima de BRL 800.00)
+
+*18/10/2027 a 22/10/2027*
+- Ida: SJP -> SAO (18/10/2027)
+  🆕 Sem historico | BRL 293.03
+  📉 Preço alvo: ⚠️ Acima do bom: BRL 293.03 (bom até BRL 260.00; evitar acima de BRL 400.00)
+- Volta: SAO -> SJP (22/10/2027)
+  🆕 Sem historico | BRL 424.65
+  📉 Preço alvo: 🚫 Evitar: BRL 424.65 (acima de BRL 400.00)
+- Total ida e volta: ⚠️ Acima do bom: BRL 717.68 (bom até BRL 520.00; evitar acima de BRL 800.00)
