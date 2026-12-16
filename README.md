@@ -144,12 +144,13 @@ no servidor: e um HTTP server simples servindo `web/index.html`.
 Abra `http://127.0.0.1:8765`. Por padrao le `resultado_voos.csv` do projeto
 (ou o path em `OUTPUT_CSV` / `--input`).
 
-A pagina tem cinco abas, sem nova consulta ao trocar de aba:
+A página organiza as consultas em cinco abas.
 
 - **Lista completa:** trechos como hoje, com mini grafico de historico tambem no mobile.
 - **Rotas agrupadas:** ida `SJP → SAO` e volta `SAO → SJP` da mesma `codigo_consulta` viram um item com a soma dos precos observados. Pernas de consultas diferentes nao sao somadas. Nao ha preco estimado.
-- **Calendario:** menor preco real de cada dia. Dia sem linha no CSV aparece como sem informacao.
-- **Datas monitoradas:** watchlist no `localStorage` do navegador (`nas-asas-da-tam.watchlist`, versao 1). O preco original e o do momento em que o item foi marcado. O preco atual so muda quando uma consulta compativel devolve valor real. O historico inicial usa a serie ja observada no CSV.
+- **Calendario:** menor preco real de cada dia. Dias sem dados mostram um traço.
+- **Datas monitoradas** preserva o componente da aba de origem. A estrela identifica o trecho por rota, data e contexto. Uma ida e volta usa as duas pernas. A mesma seleção pode ser acompanhada separadamente na lista e no calendário. Ao abrir a aba ou consultar novamente com a aba aberta, a página busca as datas monitoradas sem aplicar os filtros da lista.
+  O navegador mantém o preço inicial e os registros em `nas-asas-da-tam.watchlist` (localStorage, versão 1). Registros antigos sem contexto aparecem como Rotas agrupadas para grupos e Lista completa para trechos individuais.
 - **MCP:** textos prontos para copiar (`mcp.json` e prompt do agente) apontando para o MCP publico na mesma origem (`/mcp`).
 
 A base nao tem horario de voo, apenas a data. Nao ha notificacao externa.

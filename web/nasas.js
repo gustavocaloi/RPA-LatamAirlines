@@ -170,14 +170,18 @@
   function fonteVariacaoLista(item, trechos) {
     if (!item || typeof item.id !== "string") return null;
     const lista = Array.isArray(trechos) ? trechos : [];
-    if (item.tipo === "grupo" || item.id.startsWith("grupo:")) {
-      return agruparTrechos(lista).find((entrada) => entrada.id === item.id) || null;
+    const indice = new Map(lista.map(trecho => [idTrecho(trecho), trecho]));
+    if ((item.tipo === "grupo" || item.id.startsWith("grupo:")) && !item.pernas) {
+      return agruparTrechos(lista).find(grupo => grupo.id === item.id);
     }
-    return lista.find((trecho) => idTrecho(trecho) === item.id) || null;
+    return item.origem ? resolverMonitoramento(item, indice) : indice.get(item.id);
   }
 
   function variacaoDaLista(item, trechos) {
-    const fonte = fonteVariacaoLista(item, trechos);
+    return variacaoDaFonte(fonteVariacaoLista(item, trechos));
+  }
+
+  function variacaoDaFonte(fonte) {
     if (!fonte || fonte.variacao == null || !Number.isFinite(Number(fonte.variacao))) {
       return { absoluta: null, percentual: null };
     }
@@ -189,9 +193,25 @@
     return { absoluta, percentual };
   }
 
-  function itemDeTrecho(trecho) {
+  function idMonitoramento(trecho, contexto = "lista") {
+    const id = idTrecho(trecho);
+    return contexto === "lista" ? id : `${contexto}:${id}`;
+  }
+
+  function resolverMonitoramento(item, indice) {
+    if (item.tipo === "grupo") {
+      const [ida, volta] = (item.pernas || []).map(perna => indice.get(idTrecho(perna)));
+      return ida && volta ? montarGrupo(item.codigo_consulta, ida, volta) : null;
+    }
+    const trecho = indice.get(idTrecho(item));
+    if (!trecho) return null;
+    return item.contexto === "rotas" ? agruparTrechos([trecho])[0] : trecho;
+  }
+
+  function itemDeTrecho(trecho, contexto = "lista") {
     return {
-      id: idTrecho(trecho),
+      id: idMonitoramento(trecho, contexto),
+      contexto,
       tipo: "trecho",
       origem: trecho.origem,
       destino: trecho.destino,
@@ -220,6 +240,7 @@
   function itemDeGrupo(grupo) {
     return {
       id: grupo.id,
+      contexto: "rotas",
       tipo: "grupo",
       origem: grupo.pernas[0].origem,
       destino: grupo.pernas[0].destino,
@@ -264,7 +285,8 @@
     for (const item of bruto.itens) {
       if (!itemValido(item) || vistos.has(item.id)) continue;
       vistos.add(item.id);
-      itens.push(item);
+      const contexto = item.tipo === "grupo" ? "rotas" : item.contexto || "lista";
+      itens.push({ ...item, contexto });
     }
     return { version: VERSAO, itens };
   }
@@ -311,6 +333,7 @@
       }
       estado.itens.push({
         id: entrada.id,
+        contexto: entrada.contexto,
         tipo: entrada.tipo,
         origem: entrada.origem,
         destino: entrada.destino,
@@ -426,12 +449,15 @@
     VERSAO,
     round2,
     idTrecho,
+    idMonitoramento,
+    resolverMonitoramento,
     agruparTrechos,
     ordenarGrupos,
     calendarioMes,
     intensidade,
     variacaoPreco,
     variacaoDaLista,
+    variacaoDaFonte,
     itemDeTrecho,
     itemDeGrupo,
     normalizar,

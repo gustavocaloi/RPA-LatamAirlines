@@ -194,16 +194,53 @@ test("ordenacao da watchlist por queda percentual", () => {
 
 test("css mobile mantem o mini grafico de historico", () => {
   const html = readFileSync(new URL("../web/index.html", import.meta.url), "utf8");
-  const inicio = html.indexOf("@media (max-width: 720px)");
+  const inicio = html.lastIndexOf("@media (max-width: 1100px)");
   const seguinte = html.indexOf("@media", inicio + 10);
   const mobile = html.slice(inicio, seguinte === -1 ? undefined : seguinte);
   assert.match(mobile, /\.col-historico/);
   assert.doesNotMatch(mobile, /\.col-optional\s*\{\s*display:\s*none/);
-  assert.match(mobile, /#tabela td\.col-historico \.spark/);
+  assert.match(mobile, /\.tarifas td\.col-historico \.spark/);
   assert.match(html, /Lista completa/);
   assert.match(html, /Rotas agrupadas/);
   assert.match(html, /Calendário/);
   assert.match(html, /Datas monitoradas/);
   assert.match(html, /data-aba="mcp"/);
   assert.match(html, /id="painel-mcp"/);
+});
+
+test("identidade estável por contexto, com deduplicação e leitura da versão anterior", () => {
+  const voo = trecho();
+  const entradas = ["lista", "rotas", "calendario"].map(contexto => Nas.itemDeTrecho(voo, contexto));
+  assert.equal(new Set(entradas.map(item => item.id)).size, 3);
+  const registros = entradas.map(item => ({ ...item, preco_original: item.preco, historico: item.historicoInicial }));
+  delete registros[0].contexto;
+  const { itens } = Nas.normalizar({ version: 1, itens: [...registros, ...registros] });
+  assert.deepEqual(itens.map(item => item.contexto), ["lista", "rotas", "calendario"]);
+  const atualizado = { ...voo, codigo_consulta: "C2", ultimo_preco: 123 };
+  const indice = new Map([[Nas.idTrecho(atualizado), atualizado]]);
+  for (const item of itens) assert.equal(item.id, Nas.idMonitoramento(atualizado, item.contexto));
+  assert.equal(Nas.resolverMonitoramento(itens[0], indice), atualizado);
+  assert.equal(Nas.resolverMonitoramento(itens[1], indice).pernas[0], atualizado);
+  assert.equal(Nas.resolverMonitoramento(itens[2], indice), atualizado);
+});
+
+test("grupo legado mantém as duas pernas e recompõe a série com novas consultas", () => {
+  const ida = trecho();
+  const volta = trecho({ origem: "SAO", destino: "SJP", data_voo: "2027-06-25" });
+  const entrada = Nas.itemDeGrupo(Nas.agruparTrechos([ida, volta])[0]);
+  delete entrada.contexto;
+  const [item] = Nas.normalizar({ itens: [{ ...entrada, preco_original: entrada.preco, historico: [] }] }).itens;
+  assert.equal(item.contexto, "rotas");
+  const indice = new Map();
+  for (const perna of [ida, volta]) {
+    const serie = [...perna.serie, { codigo_consulta: "C2", menor_preco: 150 }];
+    indice.set(Nas.idTrecho(perna), { ...perna, codigo_consulta: "C2", serie, ultimo_preco: 150 });
+  }
+  const grupo = Nas.resolverMonitoramento(item, indice);
+  assert.equal(grupo.id, item.id);
+  assert.equal(grupo.total, 300);
+  assert.equal(grupo.variacao, -100);
+  assert.deepEqual(grupo.precos, [400, 300]);
+  indice.delete(Nas.idTrecho(volta));
+  assert.equal(Nas.resolverMonitoramento(item, indice), null);
 });

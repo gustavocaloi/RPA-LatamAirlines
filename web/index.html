@@ -9,6 +9,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <style>
     :root {
+      --radius: 16px;
+      --shadow: 0 3px 12px rgba(30, 26, 22, .09);
       --bg: #f4f0e8;
       --paper: #fffdf9;
       --ink: #1e1a16;
@@ -102,7 +104,7 @@ body {
       padding: 14px;
       background: var(--paper);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: var(--radius);
     }
 
     label { display: grid; gap: 6px; }
@@ -254,14 +256,16 @@ body {
   overflow: visible;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius);
 }
 
     table { width: 100%; border-collapse: collapse; }
-    #tabela tr.linha { cursor: pointer; }
-    #tabela tr.linha.aberta { background: #f7fbfa; }
+    .tarifas > thead th:first-child { border-top-left-radius: var(--radius); }
+    .tarifas > thead th:last-child { border-top-right-radius: var(--radius); }
+    .tarifas tr.linha { cursor: pointer; }
+    .tarifas tr.linha.aberta { background: #f7fbfa; }
 
-    #tabela { min-width: 860px; }
+    :where(.tarifas > thead, .tarifas > tbody) > tr > :is(th, td) { padding: 10px 8px; }
 
     th, td {
       padding: 12px 14px;
@@ -321,11 +325,17 @@ body {
     .spark polyline {
       fill: none;
       stroke: currentColor;
+      vector-effect: non-scaling-stroke;
       stroke-width: 1.7;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .spark circle { fill: currentColor; }
+    .spark path {
+      vector-effect: non-scaling-stroke;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-width: 5;
+    }
 
     .ver {
       height: 32px;
@@ -342,7 +352,7 @@ body {
 
     .ver[aria-expanded="true"]:hover { background: black; }
 
-    tr.detalhe td { padding: 0; background: #f7f3ec; }
+    tr.detalhe > td { padding: 0; background: #f7f3ec; }
 
     .painel { padding: 16px 18px 18px; }
 
@@ -393,125 +403,82 @@ body {
   .page { width: min(1120px, calc(100% - 16px)); }
   header { flex-direction: column; align-items: start; }
   .fonte { text-align: left; }
-  .filtros { grid-template-columns: 1fr; }
-  .abas { flex-wrap: wrap; min-height: 0; overflow: visible; }
-  #tabela > tbody > tr.linha > td.col-extremo,
-  #tabela > tbody > tr.linha > td[data-label="Consultas"] { display: none; }
-  #tabela { min-width: 0; width: 100%; }
-  .table-wrap { max-height: none; overflow: visible; }
-  #tabela > thead { display: none; }
-  #tabela { display: block; }
-  #tabela > tbody {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-auto-flow: dense;
-    gap: 8px;
-    width: 100%;
-  }
-  #tabela tr.linha {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
-    grid-template-areas:
-      "rota vigia"
-      "data data"
-      "preco preco"
-      "variacao situacao"
-      "spark spark";
-    gap: 2px 6px;
-    align-items: center;
-    align-content: start;
-    min-width: 0;
-    margin: 0;
-    padding: 8px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--paper);
-    overflow: hidden;
-  }
-  #tabela tr.linha.aberta { background: #f7fbfa; }
-  #tabela tr.linha:hover td,
-  #tabela tr.linha.aberta td { background: transparent; }
-  #tabela > tbody > tr.linha > td {
-    display: block;
-    min-width: 0;
-    padding: 0;
-    border-bottom: 0;
-  }
-  #tabela > tbody > tr.linha > td::before { content: none; }
-  #tabela td[data-label="Rota"] {
-    grid-area: rota;
-    overflow: hidden;
-    font-size: 13px;
-    line-height: 1.2;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  #tabela td[data-label="Data"] {
-    grid-area: data;
-    color: var(--muted);
-    font-size: 11px;
-    line-height: 1.2;
-    text-align: left;
-  }
-  #tabela td[data-label="Monitorar"] {
-    grid-area: vigia;
-    justify-self: end;
-    align-self: start;
-  }
-  #tabela td[data-label="Preço"] {
-    grid-area: preco;
-    overflow: hidden;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: left;
-    text-overflow: ellipsis;
-  }
-  #tabela td[data-label="Variação"] {
-    grid-area: variacao;
-    overflow: hidden;
-    font-size: 11px;
-    line-height: 1.2;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  #tabela td[data-label="Situação"] {
-    grid-area: situacao;
-    overflow: hidden;
-    text-align: right;
-  }
-  #tabela td[data-label="Situação"] .badge {
-    display: inline-block;
-    max-width: 100%;
-    padding: 1px 5px;
-    overflow: hidden;
-    font-size: 10px;
-    line-height: 1.3;
-    text-overflow: ellipsis;
-    vertical-align: middle;
-  }
-  #tabela td.col-historico { grid-area: spark; display: block; }
-  #tabela td.col-historico .spark { width: 100%; height: 28px; }
-  #tabela > tbody > tr:not(.linha) { grid-column: 1 / -1; min-width: 0; }
-  #tabela tr.detalhe { display: block; margin: 0; }
-  #tabela tr.detalhe > td { display: block; }
-  #tabela tr.detalhe > td::before { content: none; }
-  #tabela tr.detalhe .painel { padding: 12px; overflow-x: auto; font-size: 13px; }
-  #tabela tr.detalhe .painel th,
-  #tabela tr.detalhe .painel td {
-    padding: 6px 4px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  #tabela tr.detalhe .painel .badge {
-    padding: 1px 5px;
-    font-size: 10px;
-  }
+
+  .abas { min-height: 0; }
+  .filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .filtros label, .filtros input { min-width: 0; }
+  .filtros input[type="date"] { padding: 0 4px; font-size: 13px; }
+  .combo { grid-column: 1/-1; }
+  .acoes button { flex: 1; }
+  .abas button { padding: 0 10px; font-size: 13px; }
+  .cal-nav button { padding: 0 6px; font-size: 12px; }
+  .cal-nav strong { text-align: center; font-size: 14px; }
+  .page .cal-grade, .page .cal-semana { gap: 2px; }
+  .page .cal-dia { padding: 4px 1px; text-align: center; border-radius: 7px; }
+  .cal-preco span { display: block; }
+  .page .cal-preco { font-size: clamp(9px, 2.7vw, 12px); letter-spacing: -.03em; }
+  .painel { padding: 10px 0; font-size: 13px; }
+  .painel th { letter-spacing: 0; }
+  .painel th, .painel td { padding: 6px 2px; white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
+  .painel .badge { white-space: normal; padding: 2px 4px; font-size: 10px; }
+  .cal-popup .cal-popup-caixa { padding: 10px; }
+  .barra-aba { flex-wrap: wrap; }
+  .barra-aba .ordenar { width: 100%; }
+  .barra-aba .ghost { margin-left: auto; }
 }
 
-@media (max-width: 340px) {
-  #tabela > tbody { grid-template-columns: 1fr; }
+@media (max-width: 1100px) {
+  .table-wrap { border: none; background: transparent; }
+  .tarifas { display: block; min-width: 0; }
+  .tarifas > thead { display: none; }
+  .tarifas > tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 12px;
+  }
+  .tarifas tr.linha {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "rota rota vigia"
+      "data data vigia"
+      "preco preco situacao"
+      "variacao variacao situacao"
+      "spark spark spark"
+      "minimo maximo consultas";
+    align-items: center;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+  }
+  .tarifas tr.linha > td { padding: 0; border: none; text-align: left; }
+  .tarifas tr.linha:hover td { background: transparent; }
+  .tarifas td[data-label="Rota"] { grid-area: rota; }
+  .tarifas td[data-label="Data"] { grid-area: data; color: var(--muted); font-size: 13px; }
+  .tarifas td[data-label="Monitorar"] { grid-area: vigia; justify-self: end; }
+  .tarifas td[data-label="Preço"] { grid-area: preco; font-size: 19px; font-weight: 700; }
+  .tarifas td[data-label="Variação"] { grid-area: variacao; font-size: 13px; }
+  .tarifas td[data-label="Situação"] { grid-area: situacao; justify-self: end; }
+  .tarifas td.col-historico { grid-area: spark; }
+  .tarifas td.col-historico .spark { width: 100%; height: 36px; }
+  .tarifas td[data-label="Mínimo"] { grid-area: minimo; }
+  .tarifas td[data-label="Máximo"] { grid-area: maximo; }
+  .tarifas td[data-label="Consultas"] { grid-area: consultas; }
+  .tarifas tr.linha > :is(.col-extremo, [data-label="Consultas"]) {
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+    font-size: 12px;
+  }
+  .tarifas :is(.col-extremo, [data-label="Consultas"])::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+  }
+  .tarifas > tbody > tr:not(.linha) { grid-column: 1 / -1; min-width: 0; }
+  .tarifas tr.detalhe, .tarifas tr.detalhe > td { display: block; }
+  .tarifas tr.detalhe > td { padding: 8px; background: var(--paper); border-radius: var(--radius); }
 }
 
     .abas {
@@ -520,8 +487,7 @@ body {
       gap: 8px;
       min-height: 46px;
       margin: 14px 0 8px;
-      overflow-x: auto;
-      overflow-y: hidden;
+      flex-wrap: wrap;
     }
     .abas button {
       flex: none;
@@ -545,146 +511,85 @@ body {
     }
     .abas button[aria-selected="false"] #watch-count { background: var(--teal-soft); color: var(--teal-dark); }
     #feedback {
-      margin: 0 0 8px;
-      color: var(--teal-dark);
-      font-weight: 700;
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: max-content;
+      max-width: 92vw;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      background: var(--teal-dark);
+      color: white;
+      pointer-events: none;
     }
-    .barra-aba, .cal-nav, .card-topo, .card-acoes { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-    .cards { display: grid; gap: 12px; }
-    #painel-rotas .cards,
-    #painel-watch .cards {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: stretch;
+    .barra-aba, .cal-nav, .card-topo, .comp-linha {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
     }
-    .card, .cal-detalhe, .vazio-aba {
+    .barra-aba, .cal-nav { margin: 14px 0; }
+    @media (min-width: 1101px) { .ordem-compacta { display: none; } }
+    .ordenar { display: flex; align-items: center; white-space: nowrap; font-size: 13px; color: var(--muted); }
+    .ordenar select { min-width: 0; color: var(--ink); }
+    .cards, .monitoramentos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+    .monitoramentos > :not([data-contexto="rotas"]) { grid-column: 1/-1; min-width: 0; }
+    @media (min-width: 1050px) {
+      .monitoramentos > [data-contexto="rotas"] + [data-contexto="calendario"],
+      .monitoramentos > [data-contexto="calendario"]:has(+ [data-contexto="rotas"]) { grid-column: span 2; }
+    }
+    .monitoramentos > div > .meta { margin: 6px 4px; text-wrap: balance; }
+    .monitoramentos .meta span { white-space: nowrap; }
+    .card, .cal-popup-trecho, .vazio-aba {
       padding: 14px;
       background: var(--paper);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: var(--radius);
     }
-    .card p, .card strong, .card span { margin: 0; }
-    .card-topo { align-items: start; }
+    .vazio-aba { text-align: center; padding: 32px 14px; color: var(--muted); }
+    .sem-monitoramentos strong { display: block; margin: 6px; color: var(--ink); }
+    .sem-monitoramentos::before { display: block; content: "☆"; font-size: 26px; color: var(--teal); }
+    .card-topo > div { display: grid; gap: 2px; }
     .card-topo span, .meta { color: var(--muted); font-size: 13px; }
-    .card-preco { margin: 8px 0; font-size: 22px; font-weight: 700; }
+    .card-preco { margin: 8px 0; font-size: 19px; font-weight: 700; }
     .card.composto { cursor: pointer; }
     .card.aberto { background: #f7fbfa; }
-    .card-detalhe { display: grid; gap: 8px; margin-top: 10px; min-width: 0; }
-    .comp-linha {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-width: 0;
-    }
-    .comp-texto { min-width: 0; line-height: 1.35; }
-    #painel-rotas .card,
-    #painel-watch .card {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 236px;
-      min-width: 0;
-      overflow: hidden;
-    }
-    #painel-rotas .card-topo,
-    #painel-watch .card-topo { flex: none; flex-wrap: nowrap; align-items: flex-start; min-height: 38px; }
-    #painel-rotas .card-topo > div,
-    #painel-watch .card-topo > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    #painel-rotas .card-preco,
-    #painel-watch .card-preco {
-      flex: none;
-      height: 22px;
-      margin: 8px 0;
-      font-size: 18px;
-      line-height: 22px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #painel-rotas .card-spark,
-    #painel-watch .card-spark { flex: none; height: 36px; }
-    #painel-rotas .card-spark .spark,
-    #painel-watch .card-spark .spark { width: 100%; max-width: 100%; height: 36px; }
-    #painel-rotas .card-detalhe,
-    #painel-watch .card-detalhe {
-      flex: none;
-      height: 72px;
-      margin-top: auto;
-      grid-template-rows: 32px 32px;
-      align-content: start;
-      gap: 8px;
-      overflow: hidden;
-    }
-    #painel-rotas .comp-linha,
-    #painel-watch .comp-linha { flex-wrap: nowrap; height: 32px; overflow: hidden; }
-    #painel-watch .comp-texto {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    #painel-rotas .comp-texto {
-      flex: 1 1 auto;
-      min-width: 0;
-      flex-shrink: 1;
-      overflow: hidden;
-      text-overflow: clip;
-      white-space: nowrap;
-    }
-    #painel-rotas .comp-linha .badge {
-      flex: 0 2 auto;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #painel-rotas .badge.excelente { background: var(--green-soft); color: var(--green); }
-    #painel-rotas .badge.bom { background: var(--teal-soft); color: var(--teal); }
-    #painel-rotas .badge.acima { background: var(--amber-soft); color: var(--amber); }
-    #painel-rotas .badge.evitar { background: var(--red-soft); color: var(--red); }
-    @media (max-width: 900px) {
-      #painel-rotas .cards,
-      #painel-watch .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 720px) {
-      #painel-rotas .cards,
-      #painel-watch .cards { grid-template-columns: 1fr; }
-      #painel-rotas .card,
-      #painel-watch .card { height: 236px; }
-      #painel-rotas .card-preco,
-      #painel-watch .card-preco { font-size: 18px; }
-    }
-    .card-spark .spark { width: min(100%, 220px); height: 36px; }
-    .card.oportunidade { border-color: var(--green); background: var(--green-soft); }
-    .oportunidade-texto { color: var(--green); font-weight: 700; }
+    .card-detalhe { display: grid; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .comp-linha { flex-wrap: wrap; font-size: 13px; margin: 0; }
+    .card-spark .spark, .cal-popup-trecho > .spark { width: 100%; height: 36px; }
     button.vigia {
-      width: 22px;
-      height: 22px;
-      min-width: 22px;
+      width: 44px;
+      height: 44px;
       padding: 0;
       border: 0;
-      border-radius: 4px;
       background: transparent;
       color: var(--muted);
-      font-size: 15px;
+      font-size: 23px;
       line-height: 1;
     }
-    button.vigia.ativo { background: transparent; color: var(--teal-dark); }
-    button.lixeira {
-      width: 22px;
-      height: 22px;
-      min-width: 22px;
-      padding: 0;
-      border: 0;
-      border-radius: 4px;
-      background: transparent;
-      color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    button.vigia.ativo, button.vigia:hover { background: var(--teal-soft); color: var(--teal-dark); }
+    button.vigia.ativo { transform: scale(1.04); }
+    .card:hover, .cal-dia:enabled:hover, .tarifas tr.linha:hover { box-shadow: var(--shadow); }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .carregando::before, .tarifas[aria-busy] .vazio::before {
+      content: "";
+      display: block;
+      margin: 8px auto;
+      width: 70%;
+      height: 14px;
+      border-radius: 8px;
+      background: var(--line);
     }
-    button.lixeira:hover { color: var(--red); }
-    .alvo { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-    .alvo input { height: 36px; }
+    @keyframes entrada { from { opacity: 0; transform: translateY(3px); } }
+    @keyframes pulsar { to { opacity: .35; } }
+    @media (prefers-reduced-motion: no-preference) {
+      [data-painel]:not([hidden]) { animation: entrada .18s ease-out; }
+      button, .card, .linha { transition: background-color .16s, box-shadow .16s, transform .16s, color .16s; }
+      button:active { transform: scale(.97); }
+      .carregando::before, .tarifas[aria-busy] .vazio::before { animation: pulsar .75s infinite alternate; }
+    }
     .cal-grade, .cal-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .cal-semana { margin: 8px 0; color: var(--muted); font-size: 12px; font-weight: 700; text-align: center; }
     .cal-dia {
@@ -698,7 +603,7 @@ body {
       background: #fff;
       border: 1px solid var(--line);
     }
-    .cal-dia.sem-info { color: var(--muted); background: #f7f4ee; }
+    .cal-dia.sem-info { opacity: 1; cursor: default; color: var(--muted); background: #f7f4ee; }
     .cal-dia.excelente { background: var(--green-soft); color: var(--green); }
     .cal-dia.bom { background: var(--teal-soft); color: var(--teal); }
     .cal-dia.acima { background: var(--amber-soft); color: var(--amber); }
@@ -711,7 +616,7 @@ body {
       margin: auto;
       padding: 0;
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: var(--radius);
       background: var(--paper);
       color: var(--ink);
       box-shadow: 0 18px 50px rgba(28, 25, 23, 0.18);
@@ -730,11 +635,7 @@ body {
     }
     .cal-popup-rota { margin-bottom: 8px; }
     .cal-popup-rota .badge { margin-left: 8px; }
-    .cal-popup-trecho + .cal-popup-trecho {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
-    }
+    .cal-popup-trecho { margin-top: 12px; }
     .cal-preco { font-size: 11px; font-weight: 700; }
     .cal-fora { visibility: hidden; }
     [hidden] { display: none !important; }
@@ -868,11 +769,14 @@ body {
       <button type="button" role="tab" data-aba="watch" aria-selected="false">Datas monitoradas <span id="watch-count">0</span></button>
       <button type="button" role="tab" data-aba="mcp" aria-selected="false">MCP</button>
     </nav>
-    <p id="feedback" hidden></p>
+    <p id="feedback" role="status" hidden></p>
 
     <div id="painel-lista" data-painel="lista">
+    <div class="barra-aba ordem-compacta">
+      <label class="ordenar">Ordenar por <select id="ordem-lista"></select></label>
+    </div>
     <div class="table-wrap">
-      <table id="tabela">
+      <table id="tabela" class="tarifas">
         <thead>
           <tr>
             <th aria-sort="ascending" scope="col"><button type="button" data-sort="data">Data</button></th>
@@ -935,7 +839,7 @@ body {
 
     let trechos = [];
     let ordem = { chave: "data", direcao: "asc" };
-    const abertos = new Set();
+    const abertos = new WeakSet();
     let pedido = 0;
 
     function formatMoney(valor) {
@@ -955,9 +859,6 @@ body {
       return `${dia}/${mes}/${ano}`;
     }
 
-    function chaveTrecho(trecho) {
-      return `${trecho.origem}|${trecho.destino}|${trecho.data_voo}`;
-    }
 
     function classeDelta(valor) {
       if (valor == null) return "none";
@@ -969,6 +870,7 @@ body {
     function criarSpark(precos) {
       const svg = document.createElementNS(SVG_NS, "svg");
       svg.setAttribute("viewBox", "0 0 88 28");
+      svg.setAttribute("preserveAspectRatio", "none");
       svg.setAttribute("aria-hidden", "true");
       svg.classList.add("spark");
       if (!precos.length) return svg;
@@ -985,10 +887,9 @@ body {
       const linha = document.createElementNS(SVG_NS, "polyline");
       linha.setAttribute("points", pontos.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "));
       const ultimo = pontos[pontos.length - 1];
-      const circulo = document.createElementNS(SVG_NS, "circle");
-      circulo.setAttribute("cx", ultimo[0].toFixed(1));
-      circulo.setAttribute("cy", ultimo[1].toFixed(1));
-      circulo.setAttribute("r", "2.4");
+      // Traço de comprimento zero mantém o ponto redondo em qualquer largura.
+      const circulo = document.createElementNS(SVG_NS, "path");
+      circulo.setAttribute("d", `M${ultimo[0]},${ultimo[1]}h0`);
 
       const tendencia = precos[precos.length - 1] - precos[0];
       svg.classList.add(tendencia < 0 ? "down" : tendencia > 0 ? "up" : "flat");
@@ -1023,9 +924,9 @@ body {
       return td;
     }
 
-    function criarLinha(trecho) {
+    function criarLinha(trecho, repintar) {
       const tr = document.createElement("tr");
-      const aberto = abertos.has(chaveTrecho(trecho));
+      const aberto = abertos.has(trecho);
       tr.className = aberto ? "linha aberta" : "linha";
       tr.tabIndex = 0;
       tr.setAttribute("aria-expanded", aberto ? "true" : "false");
@@ -1033,11 +934,12 @@ body {
         "aria-label",
         `${aberto ? "Fechar" : "Abrir"} histórico de ${trecho.origem} para ${trecho.destino} em ${trecho.data_voo_label}`
       );
-      tr.addEventListener("click", () => alternar(trecho));
+      tr.addEventListener("click", () => alternar(trecho, repintar));
       tr.addEventListener("keydown", (evento) => {
+        if (evento.target !== tr) return;
         if (evento.key !== "Enter" && evento.key !== " ") return;
         evento.preventDefault();
-        alternar(trecho);
+        alternar(trecho, repintar);
       });
 
       const historico = document.createElement("td");
@@ -1069,6 +971,10 @@ body {
       painel.className = "painel";
       const topo = document.createElement("div");
       topo.className = "painel-topo";
+      if (!trecho.observacoes?.length) {
+        painel.textContent = "Sem histórico de análises para este trecho.";
+        return painel;
+      }
       const primeira = trecho.observacoes[0];
       const ultima = trecho.observacoes[trecho.observacoes.length - 1];
 
@@ -1143,6 +1049,33 @@ body {
       return ordem.direcao === "asc" ? resultado : -resultado;
     }
 
+    function adicionarTrecho(alvo, trecho, repintar) {
+      alvo.append(criarLinha(trecho, repintar));
+      if (abertos.has(trecho)) alvo.append(criarDetalhe(trecho));
+    }
+
+    function tabelaTrecho(trecho) {
+      const caixa = document.createElement("div");
+      caixa.className = "table-wrap";
+      const tabelaItem = tabela.cloneNode(false);
+      tabelaItem.removeAttribute("id");
+      tabelaItem.removeAttribute("aria-busy");
+      const topo = tabela.tHead.cloneNode(true);
+      for (const th of topo.querySelectorAll("th")) {
+        th.removeAttribute("aria-sort");
+        th.textContent = th.textContent;
+      }
+      tabelaItem.append(topo);
+      const linhas = tabelaItem.createTBody();
+      function repintar() {
+        linhas.replaceChildren();
+        adicionarTrecho(linhas, trecho, repintar);
+      }
+      repintar();
+      caixa.append(tabelaItem);
+      return caixa;
+    }
+
     function renderizar() {
       const fragmento = document.createDocumentFragment();
       const ordenados = [...trechos].sort(comparar);
@@ -1156,8 +1089,7 @@ body {
         fragmento.append(tr);
       } else {
         for (const trecho of ordenados) {
-          fragmento.append(criarLinha(trecho));
-          if (abertos.has(chaveTrecho(trecho))) fragmento.append(criarDetalhe(trecho));
+          adicionarTrecho(fragmento, trecho, renderizar);
         }
       }
       corpo.replaceChildren(fragmento);
@@ -1179,11 +1111,10 @@ body {
       return trecho.observacoes;
     }
 
-    async function alternar(trecho) {
-      const chave = chaveTrecho(trecho);
-      if (abertos.has(chave)) {
-        abertos.delete(chave);
-        renderizar();
+    async function alternar(trecho, repintar) {
+      if (abertos.has(trecho)) {
+        abertos.delete(trecho);
+        repintar();
         return;
       }
 
@@ -1191,15 +1122,24 @@ body {
       try {
         await carregarObservacoes(trecho);
         if (geracao !== pedido) return;
-        abertos.add(chave);
-        renderizar();
+        abertos.add(trecho);
+        repintar();
       } catch (falha) {
         if (geracao !== pedido) return;
         mostrarErro(falha.message || "Não foi possível abrir o histórico.");
       }
     }
 
+    const ordemLista = document.querySelector("#ordem-lista");
+    ordemLista.addEventListener("change", () => {
+      const [chave, direcao] = ordemLista.value.split("-");
+      ordem = { chave, direcao };
+      atualizarIndicadorOrdem();
+      renderizar();
+    });
+
     function atualizarIndicadorOrdem() {
+      ordemLista.value = `${ordem.chave}-${ordem.direcao}`;
       document.querySelectorAll("th button[data-sort]").forEach((botao) => {
         const ativo = botao.dataset.sort === ordem.chave;
         botao.dataset.dir = ativo ? ordem.direcao : "";
@@ -1344,7 +1284,6 @@ body {
         fonte.replaceChildren(arquivo, leitura);
         recorte.textContent = descreverRecorte();
         trechos = payload.trechos;
-        abertos.clear();
         renderizar();
         if (window.NasAsasUI) NasAsasUI.aposConsulta(trechos);
       } catch (falha) {
@@ -1359,6 +1298,9 @@ body {
     }
 
     document.querySelectorAll("th button[data-sort]").forEach((botao) => {
+      for (const [direcao, nome] of [["asc", "crescente"], ["desc", "decrescente"]]) {
+        ordemLista.add(new Option(`${botao.textContent} · ${nome}`, `${botao.dataset.sort}-${direcao}`));
+      }
       botao.addEventListener("click", () => {
         const chave = botao.dataset.sort;
         if (ordem.chave === chave) ordem.direcao = ordem.direcao === "asc" ? "desc" : "asc";
@@ -1413,7 +1355,18 @@ body {
         formatIsoDate,
         criarSpark,
         getTrechos: () => trechos,
-        repintarLista: renderizar,
+        tabelaTrecho,
+        formatDelta,
+        classeDelta,
+        async buscarMonitorados(itens) {
+          const datas = itens.flatMap(item => [item.data_voo, item.data_volta]).filter(Boolean).sort();
+          const busca = new URLSearchParams({ data_de: datas[0], data_ate: datas.at(-1) });
+          if (itens.some(item => item.contexto === "calendario")) busca.set("historico", "1");
+          const resposta = await fetch(`/api/historico?${busca}`, { cache: "no-store" });
+          const payload = await lerJson(resposta);
+          if (!resposta.ok) throw new Error(payload.erro || "Falha ao atualizar monitoramentos.");
+          return payload.trechos;
+        },
         carregarObservacoes,
         criarPainel,
       });

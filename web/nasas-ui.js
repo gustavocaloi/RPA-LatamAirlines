@@ -13,13 +13,6 @@
     acima: "Acima do bom",
     evitar: "Evitar",
   };
-  const ROTULO_SITUACAO_CURTO = {
-    excelente: "Excel.",
-    bom: "Bom",
-    acima: "Acima",
-    evitar: "Evitar",
-  };
-
   let deps = null;
   let store = null;
   let aba = "lista";
@@ -39,7 +32,7 @@
   }
 
   function feedback(texto) {
-    const alvo = document.querySelector("#feedback");
+    const alvo = document.querySelector("dialog[open] [role=status]") || document.querySelector("#feedback");
     if (!alvo) return;
     alvo.hidden = !texto;
     alvo.textContent = texto || "";
@@ -48,33 +41,39 @@
     }, 2200);
   }
 
-  function atualizarContador() {
-    const contador = document.querySelector("#watch-count");
-    if (contador) contador.textContent = String(store.ler().itens.length);
+  let ids = new Set();
+  let indiceWatch = new Map();
+  let consultaWatch = 0;
+
+  function pintarEstrela(botao) {
+    const ativo = ids.has(botao.dataset.id);
+    botao.classList.toggle("ativo", ativo);
+    botao.setAttribute("aria-pressed", String(ativo));
+    botao.title = ativo ? "Remover monitoramento" : "Monitorar";
+    botao.setAttribute("aria-label", `${botao.title} ${botao.dataset.rotulo}`);
+    botao.textContent = ativo ? "★" : "☆";
+  }
+
+  function sincronizar(estado) {
+    ids = new Set(estado.itens.map(item => item.id));
+    document.querySelector("#watch-count").textContent = String(ids.size);
+    document.querySelectorAll(".vigia").forEach(pintarEstrela);
   }
 
   function vigia(entrada, rotulo) {
     const botao = document.createElement("button");
-    const ativo = store.tem(entrada.id);
     botao.type = "button";
-    botao.className = `vigia${ativo ? " ativo" : ""}`;
-    botao.setAttribute("aria-pressed", ativo ? "true" : "false");
-    botao.setAttribute("aria-label", `${ativo ? "Remover monitoramento" : "Monitorar"} ${rotulo}`);
-    botao.title = ativo ? "Remover da lista" : "Monitorar";
-    botao.textContent = ativo ? "★" : "☆";
-      botao.addEventListener("click", (evento) => {
+    botao.className = "vigia";
+    botao.dataset.id = entrada.id;
+    botao.dataset.rotulo = rotulo;
+    pintarEstrela(botao);
+    botao.addEventListener("click", evento => {
       evento.stopPropagation();
       const resultado = store.alternar(entrada);
-      const agora = store.tem(entrada.id);
-      botao.classList.toggle("ativo", agora);
-      botao.setAttribute("aria-pressed", agora ? "true" : "false");
-      botao.setAttribute("aria-label", `${agora ? "Remover monitoramento" : "Monitorar"} ${rotulo}`);
-      botao.title = agora ? "Remover da lista" : "Monitorar";
-      botao.textContent = agora ? "★" : "☆";
+      sincronizar(resultado.estado);
       feedback(resultado.acao === "adicionado" ? "Adicionado ao monitoramento." : "Monitoramento removido.");
-      atualizarContador();
-      render();
-      if (typeof deps.repintarLista === "function") deps.repintarLista();
+      if (aba === "watch") renderWatch();
+      if (aba === "calendario") renderCalendario();
     });
     return botao;
   }
@@ -122,58 +121,64 @@
     const lista = document.createElement("div");
     lista.className = "cards";
     for (const grupo of grupos) {
-      const card = document.createElement("article");
-      card.className = "card";
-      const topo = document.createElement("div");
-      topo.className = "card-topo";
-      const titulo = document.createElement("div");
-      if (grupo.tipo === "grupo") {
-        titulo.innerHTML = `<strong>SJP ↔ SAO</strong><span>${dataLabel(grupo.data_voo)} a ${dataLabel(grupo.data_volta)}</span>`;
-      } else {
-        titulo.innerHTML = `<strong>${grupo.origem} → ${grupo.destino}</strong><span>${dataLabel(grupo.data_voo)}</span>`;
-      }
-      const acoes = document.createElement("div");
-      acoes.className = "card-acoes";
-      acoes.append(
-        vigia(grupo.tipo === "grupo" ? Nas.itemDeGrupo(grupo) : Nas.itemDeTrecho(grupo.pernas[0]), grupo.origem)
-      );
-      topo.append(titulo, acoes);
-
-      const preco = document.createElement("p");
-      preco.className = "card-preco";
-      preco.textContent = grupo.tipo === "grupo" ? `Total ${dinheiro(grupo.total)}` : dinheiro(grupo.total);
-
-      const spark = document.createElement("div");
-      spark.className = "card-spark";
-      spark.append(deps.criarSpark(grupo.precos || []));
-
-      card.append(topo, preco, spark, composicao(grupo));
-      if (grupo.tipo === "grupo") {
-        const aberto = !gruposRecolhidos.has(grupo.id);
-        card.classList.add("composto");
-        if (aberto) card.classList.add("aberto");
-        card.tabIndex = 0;
-        card.setAttribute("aria-expanded", aberto ? "true" : "false");
-        const alternar = () => {
-          if (gruposRecolhidos.has(grupo.id)) gruposRecolhidos.delete(grupo.id);
-          else gruposRecolhidos.add(grupo.id);
-          renderRotas();
-        };
-        card.addEventListener("click", (evento) => {
-          if (evento.target.closest("button")) return;
-          alternar();
-        });
-        card.addEventListener("keydown", (evento) => {
-          if (evento.target.closest("button")) return;
-          if (evento.key !== "Enter" && evento.key !== " ") return;
-          evento.preventDefault();
-          alternar();
-        });
-        if (!aberto) card.querySelector(".card-detalhe")?.remove();
-      }
-      lista.append(card);
+      lista.append(cardRota(grupo));
     }
     painel.append(lista);
+  }
+
+  function cardRota(grupo) {
+    const card = document.createElement("article");
+    card.className = "card";
+    const topo = document.createElement("div");
+    topo.className = "card-topo";
+    const titulo = document.createElement("div");
+    if (grupo.tipo === "grupo") {
+      titulo.innerHTML = `<strong>SJP ↔ SAO</strong><span>${dataLabel(grupo.data_voo)} a ${dataLabel(grupo.data_volta)}</span>`;
+    } else {
+      titulo.innerHTML = `<strong>${grupo.origem} → ${grupo.destino}</strong><span>${dataLabel(grupo.data_voo)}</span>`;
+    }
+    const acoes = document.createElement("div");
+    acoes.className = "card-acoes";
+    acoes.append(
+      vigia(grupo.tipo === "grupo" ? Nas.itemDeGrupo(grupo) : Nas.itemDeTrecho(grupo.pernas[0], "rotas"), titulo.textContent)
+    );
+    topo.append(titulo, acoes);
+
+    const preco = document.createElement("p");
+    preco.className = "card-preco";
+    preco.textContent = grupo.tipo === "grupo" ? `Total ${dinheiro(grupo.total)}` : dinheiro(grupo.total);
+
+    const spark = document.createElement("div");
+    spark.className = "card-spark";
+    spark.append(deps.criarSpark(grupo.precos || []));
+
+    card.append(topo, preco, spark, composicao(grupo));
+    if (grupo.tipo === "grupo") {
+      const aberto = !gruposRecolhidos.has(grupo.id);
+      card.classList.add("composto");
+      if (aberto) card.classList.add("aberto");
+      card.tabIndex = 0;
+      card.setAttribute("aria-expanded", aberto ? "true" : "false");
+      const alternar = () => {
+        if (gruposRecolhidos.has(grupo.id)) gruposRecolhidos.delete(grupo.id);
+        else gruposRecolhidos.add(grupo.id);
+        card.classList.toggle("aberto");
+        card.setAttribute("aria-expanded", String(!gruposRecolhidos.has(grupo.id)));
+        card.querySelector(".card-detalhe").hidden = gruposRecolhidos.has(grupo.id);
+      };
+      card.addEventListener("click", (evento) => {
+        if (evento.target.closest("button")) return;
+        alternar();
+      });
+      card.addEventListener("keydown", (evento) => {
+        if (evento.target.closest("button")) return;
+        if (evento.key !== "Enter" && evento.key !== " ") return;
+        evento.preventDefault();
+        alternar();
+      });
+      card.querySelector(".card-detalhe").hidden = !aberto;
+    }
+    return card;
   }
 
   function composicao(grupo) {
@@ -190,30 +195,13 @@
         const badge = document.createElement("span");
         const rotulo = ROTULO_SITUACAO[perna.situacao] || perna.situacao;
         badge.className = `badge ${perna.situacao}`;
-        badge.textContent = ROTULO_SITUACAO_CURTO[perna.situacao] || rotulo;
+        badge.textContent = rotulo;
         badge.title = rotulo;
         linha.append(badge);
       }
       detalhe.append(linha);
     }
     return detalhe;
-  }
-
-  function iconeLixeira() {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("width", "16");
-    svg.setAttribute("height", "16");
-    svg.setAttribute("aria-hidden", "true");
-    const traco = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    traco.setAttribute("d", "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13");
-    traco.setAttribute("fill", "none");
-    traco.setAttribute("stroke", "currentColor");
-    traco.setAttribute("stroke-width", "1.6");
-    traco.setAttribute("stroke-linecap", "round");
-    traco.setAttribute("stroke-linejoin", "round");
-    svg.append(traco);
-    return svg;
   }
 
   function vazio(texto) {
@@ -288,11 +276,24 @@
       if (dia.semInformacao) celula.classList.add("sem-info");
       else if (dia.referencia && dia.referencia.situacao) celula.classList.add(dia.referencia.situacao);
       if (diaAberto === dia.data) celula.classList.add("aberto");
-      const monitorado = dia.trechos.some((trecho) => store.tem(Nas.idTrecho(trecho)));
+      const monitorado = dia.trechos.some((trecho) => ids.has(Nas.idMonitoramento(trecho, "calendario")));
       if (monitorado) celula.classList.add("monitorado");
-      celula.innerHTML = `<span class="cal-num">${dia.dia}</span><span class="cal-preco">${
-        dia.menor == null ? "sem informação" : dinheiro(dia.menor)
-      }</span>`;
+      const valor = dia.menor == null ? "Sem informação" : dinheiro(dia.menor);
+      celula.setAttribute("aria-label", `${dataLabel(dia.data)} · ${valor}`);
+      celula.title = valor;
+      celula.disabled = dia.semInformacao;
+      const numero = document.createElement("span");
+      numero.className = "cal-num";
+      numero.textContent = dia.dia;
+      const preco = document.createElement("span");
+      preco.className = "cal-preco";
+      if (dia.menor == null) preco.textContent = "—";
+      else {
+        const moeda = document.createElement("span");
+        moeda.textContent = "R$";
+        preco.append(moeda, " ", dia.menor.toLocaleString("pt-BR", { minimumFractionDigits: 2, useGrouping: false }));
+      }
+      celula.append(numero, preco);
       celula.addEventListener("click", () => abrirDia(dia));
       grelha.append(celula);
     }
@@ -347,7 +348,10 @@
     fechar.textContent = "Fechar";
     fechar.addEventListener("click", () => dialog.close());
     topo.append(titulo, fechar);
-    caixa.append(topo);
+    const aviso = document.createElement("div");
+    aviso.setAttribute("role", "status");
+    aviso.className = "meta";
+    caixa.append(topo, aviso);
 
     if (!dia.trechos.length) {
       caixa.append(vazio("Sem informação de preço nesta data."));
@@ -357,7 +361,7 @@
     }
 
     const status = document.createElement("p");
-    status.className = "meta";
+    status.className = "meta carregando";
     status.textContent = "Lendo o histórico…";
     caixa.append(status);
     dialog.replaceChildren(caixa);
@@ -373,6 +377,7 @@
       status.remove();
     } catch (falha) {
       if (geracao !== popupGeracao) return;
+      status.classList.remove("carregando");
       status.textContent = falha.message || "Não foi possível abrir o histórico.";
     }
   }
@@ -385,7 +390,10 @@
     const nome = document.createElement("div");
     const titulo = document.createElement("strong");
     titulo.textContent = `${trecho.origem} → ${trecho.destino} · ${dinheiro(trecho.ultimo_preco)}`;
-    nome.append(titulo);
+    const data = document.createElement("div");
+    data.className = "meta";
+    data.textContent = dataLabel(trecho.data_voo);
+    nome.append(data, titulo);
     if (trecho.situacao) {
       const badge = document.createElement("span");
       badge.className = `badge ${trecho.situacao}`;
@@ -394,17 +402,10 @@
     }
     rota.append(
       nome,
-      vigia(Nas.itemDeTrecho(trecho), `${trecho.origem} ${trecho.destino} ${trecho.data_voo_label || dataLabel(trecho.data_voo)}`)
+      vigia(Nas.itemDeTrecho(trecho, "calendario"), `${trecho.origem} ${trecho.destino} ${trecho.data_voo_label || dataLabel(trecho.data_voo)}`)
     );
-    bloco.append(rota);
-    if (trecho.observacoes && trecho.observacoes.length && typeof deps.criarPainel === "function") {
-      bloco.append(deps.criarPainel(trecho));
-    } else {
-      const vazioHist = document.createElement("p");
-      vazioHist.className = "meta";
-      vazioHist.textContent = "Sem histórico de análises para este trecho.";
-      bloco.append(vazioHist);
-    }
+    bloco.append(rota, deps.criarSpark(trecho.precos));
+    bloco.append(deps.criarPainel(trecho));
     return bloco;
   }
 
@@ -439,82 +440,75 @@
       if (!window.confirm("Remover todos os monitoramentos deste navegador?")) return;
       store.limpar();
       feedback("Monitoramentos removidos.");
-      atualizarContador();
-      render();
-      if (typeof deps.repintarLista === "function") deps.repintarLista();
+      sincronizar(store.ler());
+      renderWatch();
     });
     barra.append(rotulo, limpar);
     painel.append(barra);
 
     if (!estado.itens.length) {
-      painel.append(vazio("Nenhuma data monitorada ainda. Use a estrela em uma passagem, rota ou dia."));
+      const instrucao = vazio("Use a estrela na lista, em uma rota ou no calendário para acompanhar os preços aqui.");
+      instrucao.classList.add("sem-monitoramentos");
+      const titulo = document.createElement("strong");
+      titulo.textContent = "Nenhuma data monitorada ainda";
+      instrucao.prepend(titulo);
+      painel.append(instrucao);
       return;
     }
 
     const lista = document.createElement("div");
-    lista.className = "cards";
-    const trechosAtuais = typeof deps.getTrechos === "function" ? deps.getTrechos() : [];
+    lista.className = "monitoramentos";
     for (const item of Nas.ordenarMonitoramentos(estado.itens, ordemWatch)) {
-      const variacao = Nas.variacaoDaLista(item, trechosAtuais);
-      const card = document.createElement("article");
-      card.className = "card";
-      const topo = document.createElement("div");
-      topo.className = "card-topo";
-      const titulo = document.createElement("div");
-      if (item.tipo === "grupo") {
-        titulo.innerHTML = `<strong>SJP ↔ SAO</strong><span>${dataLabel(item.data_voo)} a ${dataLabel(item.data_volta)}</span>`;
+      const fonte = Nas.resolverMonitoramento(item, indiceWatch);
+      const bloco = document.createElement("div");
+      bloco.dataset.contexto = item.contexto;
+      if (!fonte) {
+        const datas = [item.data_voo, item.data_volta].filter(Boolean).map(dataLabel).join(" a ");
+        const rota = `${item.origem} ${item.tipo === "grupo" ? "↔" : "→"} ${item.destino} · ${datas}`;
+        const aviso = vazio(`${rota} · Sem atualização. Último valor salvo ${dinheiro(item.ultimo_preco)}`);
+        aviso.append(vigia(item, rota));
+        bloco.append(aviso);
       } else {
-        titulo.innerHTML = `<strong>${item.origem} → ${item.destino}</strong><span>${dataLabel(item.data_voo)}</span>`;
+        const componente = item.contexto === "rotas" ? cardRota
+          : item.contexto === "calendario" ? blocoTrecho : deps.tabelaTrecho;
+        bloco.append(componente(fonte));
       }
-      const remover = document.createElement("button");
-      remover.type = "button";
-      remover.className = "lixeira";
-      remover.title = "Remover";
-      remover.setAttribute(
-        "aria-label",
-        `Remover monitoramento de ${item.origem} ${item.destino} ${dataLabel(item.data_voo)}`
-      );
-      remover.append(iconeLixeira());
-      remover.addEventListener("click", () => {
-        store.remover(item.id);
-        feedback("Monitoramento removido.");
-        atualizarContador();
-        render();
-        if (typeof deps.repintarLista === "function") deps.repintarLista();
-      });
-      topo.append(titulo, remover);
-
-      const classe = variacao.absoluta == null ? "" : variacao.absoluta < 0 ? "delta-down" : variacao.absoluta > 0 ? "delta-up" : "delta-flat";
-      const textoVar = variacao.absoluta == null
-        ? "Sem atualização compatível"
-        : `${variacao.absoluta > 0 ? "+" : variacao.absoluta < 0 ? "−" : ""}${dinheiro(Math.abs(variacao.absoluta))} (${
-            variacao.percentual == null ? "—" : `${variacao.percentual > 0 ? "+" : ""}${variacao.percentual.toLocaleString("pt-BR")}%`
-          })`;
-      const preco = document.createElement("p");
-      preco.className = "card-preco";
-      preco.textContent = dinheiro(item.ultimo_preco);
-      const spark = document.createElement("div");
-      spark.className = "card-spark";
-      spark.append(deps.criarSpark((item.historico || []).map((ponto) => ponto.valor)));
-      const detalhe = document.createElement("div");
-      detalhe.className = "card-detalhe";
-      const linhaVar = document.createElement("p");
-      linhaVar.className = "comp-linha";
-      const variacaoTexto = document.createElement("span");
-      variacaoTexto.className = classe ? `comp-texto ${classe}` : "comp-texto";
-      variacaoTexto.textContent = textoVar;
-      linhaVar.append(variacaoTexto);
-      const linhaOrig = document.createElement("p");
-      linhaOrig.className = "comp-linha";
-      const origem = document.createElement("span");
-      origem.className = "comp-texto";
-      origem.textContent = `Monitorado ${dinheiro(item.preco_original)}`;
-      linhaOrig.append(origem);
-      detalhe.append(linhaVar, linhaOrig);
-      card.append(topo, preco, spark, detalhe);
-      lista.append(card);
+      const nota = document.createElement("p");
+      nota.className = "meta";
+      nota.textContent = `Ao monitorar · ${dinheiro(item.preco_original)}`;
+      const variacao = Nas.variacaoDaFonte(fonte);
+      if (variacao.absoluta != null) {
+        const delta = document.createElement("span");
+        delta.className = `delta-${deps.classeDelta(variacao.absoluta)}`;
+        const percentual = variacao.percentual == null ? "" : ` (${variacao.percentual.toLocaleString("pt-BR")}%)`;
+        delta.textContent = `${deps.formatDelta(variacao.absoluta)}${percentual}`;
+        nota.append(" · Última variação ", delta);
+      }
+      bloco.append(nota);
+      lista.append(bloco);
     }
     painel.append(lista);
+  }
+
+  async function atualizarWatch() {
+    const geracao = ++consultaWatch;
+    const { itens } = store.ler();
+    if (!itens.length) return renderWatch();
+    const painel = document.querySelector("#painel-watch");
+    const status = vazio("Atualizando tarifas…");
+    status.classList.add("carregando");
+    painel.replaceChildren(status);
+    try {
+      const trechos = await deps.buscarMonitorados(itens);
+      if (geracao !== consultaWatch || aba !== "watch") return;
+      indiceWatch = new Map(trechos.map(trecho => [Nas.idTrecho(trecho), trecho]));
+      sincronizar(store.atualizarComTrechos(trechos));
+    } catch (erro) {
+      if (geracao !== consultaWatch || aba !== "watch") return;
+      indiceWatch = new Map(deps.getTrechos().map(trecho => [Nas.idTrecho(trecho), trecho]));
+      feedback(erro.message || "Não foi possível atualizar o monitoramento.");
+    }
+    renderWatch();
   }
 
   let configPublicaMcp = null;
@@ -677,10 +671,9 @@
   }
 
   function render() {
-    atualizarContador();
     if (aba === "rotas") renderRotas();
     if (aba === "calendario") renderCalendario();
-    if (aba === "watch") renderWatch();
+    if (aba === "watch") atualizarWatch();
     if (aba === "mcp") renderMcp();
   }
 
@@ -691,12 +684,19 @@
       document.querySelectorAll("[data-aba]").forEach((botao) => {
         botao.addEventListener("click", () => selecionarAba(botao.dataset.aba));
       });
-      atualizarContador();
+      sincronizar(store.ler());
+      window.addEventListener("storage", evento => {
+        if (evento.key && evento.key !== Nas.STORAGE_KEY) return;
+        const estado = store.ler();
+        // Atualizações de preços também gravam no storage. Evite consultas recíprocas entre abas.
+        if (estado.itens.length === ids.size && estado.itens.every(item => ids.has(item.id))) return;
+        sincronizar(estado);
+        render();
+      });
     },
     aposConsulta(trechos) {
       if (!store) return;
-      store.atualizarComTrechos(trechos);
-      atualizarContador();
+      sincronizar(store.atualizarComTrechos(trechos));
       render();
     },
     botaoTrecho(trecho) {
