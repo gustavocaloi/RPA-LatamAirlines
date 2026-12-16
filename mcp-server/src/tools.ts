@@ -8,8 +8,8 @@ import type { Trecho } from "./types.js";
 const require = createRequire(import.meta.url);
 // Mesma lógica da UI (agrupamento SJP↔SAO, calendário).
 const Nas = require(`${REPO_ROOT}/web/nasas.js`) as {
-  agruparTrechos: (trechos: Trecho[]) => unknown[];
-  ordenarGrupos: (grupos: unknown[], chave: string) => unknown[];
+  agruparTrechos: (trechos: Trecho[]) => Record<string, unknown>[];
+  ordenarGrupos: <T>(grupos: T[], chave: string) => T[];
   calendarioMes: (trechos: Trecho[], ano: number, mes: number) => unknown;
   idTrecho: (trecho: Trecho) => string;
 };
@@ -188,7 +188,7 @@ export function registerNasAsasTools(server: McpServer) {
           params.ordenar_por === "preco" ? "total" : "data",
         );
         const limite = params.limite ?? 30;
-        const rotas = grupos.slice(0, limite).map((entrada: Record<string, unknown>) => ({
+        const rotas = grupos.slice(0, limite).map((entrada) => ({
           id: entrada.id,
           tipo: entrada.tipo,
           codigo_consulta: entrada.codigo_consulta,
