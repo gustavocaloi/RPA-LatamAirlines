@@ -126,17 +126,29 @@
     painel.append(lista);
   }
 
+  function botaoData(data) {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "data-rota";
+    botao.textContent = dataLabel(data);
+    botao.setAttribute("aria-haspopup", "dialog");
+    botao.setAttribute("aria-label", `Ver consultas de ${botao.textContent}`);
+    botao.addEventListener("click", () => preencherPopup({ data }));
+    return botao;
+  }
+
   function cardRota(grupo) {
     const card = document.createElement("article");
     card.className = "card";
     const topo = document.createElement("div");
     topo.className = "card-topo";
     const titulo = document.createElement("div");
-    if (grupo.tipo === "grupo") {
-      titulo.innerHTML = `<strong>SJP ↔ SAO</strong><span>${dataLabel(grupo.data_voo)} a ${dataLabel(grupo.data_volta)}</span>`;
-    } else {
-      titulo.innerHTML = `<strong>${grupo.origem} → ${grupo.destino}</strong><span>${dataLabel(grupo.data_voo)}</span>`;
-    }
+    const rota = document.createElement("strong");
+    rota.textContent = grupo.tipo === "grupo" ? "SJP ↔ SAO" : `${grupo.origem} → ${grupo.destino}`;
+    const datas = document.createElement("span");
+    datas.append(botaoData(grupo.data_voo));
+    if (grupo.data_volta) datas.append(" a ", botaoData(grupo.data_volta));
+    titulo.append(rota, datas);
     const acoes = document.createElement("div");
     acoes.className = "card-acoes";
     acoes.append(
@@ -189,7 +201,7 @@
       linha.className = "comp-linha";
       const texto = document.createElement("span");
       texto.className = "comp-texto";
-      texto.textContent = `${perna.origem} → ${perna.destino} · ${perna.data_voo_label} · ${dinheiro(perna.ultimo_preco)}`;
+      texto.append(`${perna.origem} → ${perna.destino} · `, botaoData(perna.data_voo), ` · ${dinheiro(perna.ultimo_preco)}`);
       linha.append(texto);
       if (perna.situacao) {
         const badge = document.createElement("span");
@@ -333,7 +345,7 @@
     preencherPopup(dia);
   }
 
-  async function preencherPopup(dia) {
+  async function preencherPopup(dia, contexto = "calendario") {
     const geracao = ++popupGeracao;
     const dialog = popupCalendario();
     const caixa = document.createElement("div");
@@ -342,6 +354,7 @@
     topo.className = "cal-popup-topo";
     const titulo = document.createElement("strong");
     titulo.textContent = dataLabel(dia.data);
+    dialog.setAttribute("aria-label", `Histórico de ${titulo.textContent}`);
     const fechar = document.createElement("button");
     fechar.type = "button";
     fechar.className = "ghost";
@@ -353,13 +366,6 @@
     aviso.className = "meta";
     caixa.append(topo, aviso);
 
-    if (!dia.trechos.length) {
-      caixa.append(vazio("Sem informação de preço nesta data."));
-      dialog.replaceChildren(caixa);
-      if (!dialog.open) dialog.showModal();
-      return;
-    }
-
     const status = document.createElement("p");
     status.className = "meta carregando";
     status.textContent = "Lendo o histórico…";
@@ -368,13 +374,13 @@
     if (!dialog.open) dialog.showModal();
 
     try {
-      for (const trecho of dia.trechos) {
-        await deps.carregarObservacoes(trecho);
-        if (geracao !== popupGeracao) return;
-        caixa.append(blocoTrecho(trecho));
-      }
-      if (geracao !== popupGeracao) return;
+      const trechos = await deps.buscarDia(dia.data);
+      if (geracao !== popupGeracao || !dialog.open) return;
+      const selecionados = dia.trechos && new Set(dia.trechos.map(Nas.idTrecho));
+      const visiveis = selecionados ? trechos.filter(t => selecionados.has(Nas.idTrecho(t))) : trechos;
       status.remove();
+      if (!visiveis.length) caixa.append(vazio("Sem informação de preço nesta data."));
+      for (const trecho of visiveis) caixa.append(blocoTrecho(trecho, contexto));
     } catch (falha) {
       if (geracao !== popupGeracao) return;
       status.classList.remove("carregando");
@@ -382,7 +388,7 @@
     }
   }
 
-  function blocoTrecho(trecho) {
+  function blocoTrecho(trecho, contexto = "calendario") {
     const bloco = document.createElement("section");
     bloco.className = "cal-popup-trecho";
     const rota = document.createElement("div");
@@ -402,7 +408,7 @@
     }
     rota.append(
       nome,
-      vigia(Nas.itemDeTrecho(trecho, "calendario"), `${trecho.origem} ${trecho.destino} ${trecho.data_voo_label || dataLabel(trecho.data_voo)}`)
+      vigia(Nas.itemDeTrecho(trecho, contexto), `${trecho.origem} ${trecho.destino} ${trecho.data_voo_label || dataLabel(trecho.data_voo)}`)
     );
     bloco.append(rota, deps.criarSpark(trecho.precos));
     bloco.append(deps.criarPainel(trecho));
@@ -698,6 +704,9 @@
       if (!store) return;
       sincronizar(store.atualizarComTrechos(trechos));
       render();
+    },
+    abrirTrecho(trecho) {
+      preencherPopup({ data: trecho.data_voo, trechos: [trecho] }, "lista");
     },
     botaoTrecho(trecho) {
       return vigia(Nas.itemDeTrecho(trecho), `${trecho.origem} ${trecho.destino} ${trecho.data_voo_label}`);

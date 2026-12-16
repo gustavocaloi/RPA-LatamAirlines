@@ -397,10 +397,31 @@ body {
     .painel th, .painel td { padding: 6px 2px; white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
     .painel .badge { white-space: normal; padding: 2px 4px; font-size: 10px; }
   }
+  @container (max-width: 295px) {
+    .history-scroll table, .history-scroll tbody { display: block; }
+    .history-scroll thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .history-scroll tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .history-scroll tr td:nth-child(n) {
+      width: auto;
+      padding: 2px 0;
+      border: none;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .history-scroll td:nth-child(3)::before { content: "Variação "; color: var(--muted); }
+    .history-scroll tr td:nth-child(3) { text-align: left; }
+    .history-scroll tr td:nth-child(4) { text-align: right; }
+  }
   .tarifas { align-items: start; }
   .tarifas .vazio { grid-column: 1 / -1; }
   .trecho { min-width: 0; container-type: inline-size; }
-  .linha.aberta { background: #f7fbfa; }
+  .linha { position: relative; }
   .linha {
     cursor: pointer;
     display: grid;
@@ -440,7 +461,28 @@ body {
     display: block;
     color: var(--muted);
   }
-  .detalhe { margin-top: 6px; padding: 8px; background: var(--paper); border-radius: var(--radius); }
+  .linha .abrir-historico {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+  }
+  .linha .vigia { position: relative; }
+  .data-rota {
+    min-height: 32px;
+    height: auto;
+    padding: 0 2px;
+    border: 0;
+    background: transparent;
+    color: var(--teal-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .data-rota:hover { background: var(--teal-soft); }
+  @media (pointer: coarse) { .data-rota { min-height: 44px; } }
 
     .abas {
       display: flex;
@@ -783,7 +825,6 @@ body {
 
     let trechos = [];
     let ordem = { chave: "data", direcao: "asc" };
-    const abertos = new WeakSet();
     let pedido = 0;
 
     function formatMoney(valor) {
@@ -871,28 +912,15 @@ body {
     function cardTrecho(trecho) {
       const card = document.createElement("article");
       card.className = "trecho";
-      const repintar = () => {
-        const novo = cardTrecho(trecho);
-        card.replaceWith(novo);
-        novo.querySelector(".linha").focus({ preventScroll: true });
-      };
       const linha = document.createElement("div");
-      const aberto = abertos.has(trecho);
-      linha.className = aberto ? "linha aberta" : "linha";
-      linha.setAttribute("role", "button");
-      linha.tabIndex = 0;
-      linha.setAttribute("aria-expanded", aberto ? "true" : "false");
-      linha.setAttribute(
-        "aria-label",
-        `${aberto ? "Fechar" : "Abrir"} histórico de ${trecho.origem} para ${trecho.destino} em ${trecho.data_voo_label}`
-      );
-      linha.addEventListener("click", () => alternar(trecho, repintar));
-      linha.addEventListener("keydown", (evento) => {
-        if (evento.target !== linha) return;
-        if (evento.key !== "Enter" && evento.key !== " ") return;
-        evento.preventDefault();
-        alternar(trecho, repintar);
-      });
+      linha.className = "linha";
+      const abrir = document.createElement("button");
+      abrir.type = "button";
+      abrir.className = "abrir-historico";
+      abrir.setAttribute("aria-haspopup", "dialog");
+      abrir.setAttribute("aria-label", `Abrir histórico de ${trecho.origem} para ${trecho.destino} em ${trecho.data_voo_label}`);
+      abrir.addEventListener("click", () => NasAsasUI.abrirTrecho(trecho));
+      linha.append(abrir);
 
       const historico = document.createElement("span");
       historico.className = "col-historico";
@@ -916,12 +944,6 @@ body {
         vigiaCelula
       );
       card.append(linha);
-      if (aberto) {
-        const detalhe = document.createElement("div");
-        detalhe.className = "detalhe";
-        detalhe.append(criarPainel(trecho));
-        card.append(detalhe);
-      }
       return card;
     }
 
@@ -956,6 +978,7 @@ body {
       for (const titulo of ["Análise", "Preço", "Variação", "Situação"]) {
         const th = document.createElement("th");
         th.scope = "col";
+        if (titulo === "Análise") th.setAttribute("aria-sort", "descending");
         th.textContent = titulo;
         cabecalhoLinha.append(th);
       }
@@ -963,7 +986,8 @@ body {
       thead.append(cabecalhoLinha);
       const tbody = document.createElement("tbody");
 
-      for (const observacao of trecho.observacoes) {
+      // A API entrega a série em ordem cronológica. Inverta somente a exibição.
+      for (const observacao of [...trecho.observacoes].reverse()) {
         const linha = document.createElement("tr");
         const analise = celula(observacao.processado_em_label, "nowrap");
         analise.title = observacao.codigo_consulta;
@@ -1009,39 +1033,13 @@ body {
       corpo.replaceChildren(...[...trechos].sort(comparar).map(cardTrecho));
     }
 
-    async function carregarObservacoes(trecho) {
-      if (trecho.observacoes) return trecho.observacoes;
-      const busca = new URLSearchParams({
-        origem: trecho.origem,
-        destino: trecho.destino,
-        data_de: trecho.data_voo,
-        data_ate: trecho.data_voo,
-        historico: "1",
-      });
+    async function buscarPeriodo(inicio, fim, historico) {
+      const busca = new URLSearchParams({ data_de: inicio, data_ate: fim });
+      if (historico) busca.set("historico", "1");
       const resposta = await fetch(`/api/historico?${busca}`, { cache: "no-store" });
       const payload = await lerJson(resposta);
-      if (!resposta.ok) throw new Error(payload.erro || "Falha ao ler o histórico do trecho.");
-      trecho.observacoes = payload.trechos[0]?.observacoes || [];
-      return trecho.observacoes;
-    }
-
-    async function alternar(trecho, repintar) {
-      if (abertos.has(trecho)) {
-        abertos.delete(trecho);
-        repintar();
-        return;
-      }
-
-      const geracao = pedido;
-      try {
-        await carregarObservacoes(trecho);
-        if (geracao !== pedido) return;
-        abertos.add(trecho);
-        repintar();
-      } catch (falha) {
-        if (geracao !== pedido) return;
-        mostrarErro(falha.message || "Não foi possível abrir o histórico.");
-      }
+      if (!resposta.ok) throw new Error(payload.erro || "Falha ao ler o histórico.");
+      return payload.trechos;
     }
 
     const ordemLista = document.querySelector("#ordem-lista");
@@ -1254,14 +1252,9 @@ body {
         classeDelta,
         async buscarMonitorados(itens) {
           const datas = itens.flatMap(item => [item.data_voo, item.data_volta]).filter(Boolean).sort();
-          const busca = new URLSearchParams({ data_de: datas[0], data_ate: datas.at(-1) });
-          if (itens.some(item => item.contexto === "calendario")) busca.set("historico", "1");
-          const resposta = await fetch(`/api/historico?${busca}`, { cache: "no-store" });
-          const payload = await lerJson(resposta);
-          if (!resposta.ok) throw new Error(payload.erro || "Falha ao atualizar monitoramentos.");
-          return payload.trechos;
+          return buscarPeriodo(datas[0], datas.at(-1), itens.some(item => item.contexto === "calendario"));
         },
-        carregarObservacoes,
+        buscarDia: data => buscarPeriodo(data, data, true),
         criarPainel,
       });
     }
