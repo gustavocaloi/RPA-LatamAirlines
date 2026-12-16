@@ -470,7 +470,7 @@
         bloco.append(aviso);
       } else {
         const componente = item.contexto === "rotas" ? cardRota
-          : item.contexto === "calendario" ? blocoTrecho : deps.tabelaTrecho;
+          : item.contexto === "calendario" ? blocoTrecho : deps.cardTrecho;
         bloco.append(componente(fonte));
       }
       const nota = document.createElement("p");

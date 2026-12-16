@@ -192,14 +192,13 @@ test("ordenacao da watchlist por queda percentual", () => {
   assert.equal(ordenados[0].ultimo_preco, 100);
 });
 
-test("css mobile mantem o mini grafico de historico", () => {
+test("lista e monitoramentos compartilham cards e gráficos em todas as larguras", () => {
   const html = readFileSync(new URL("../web/index.html", import.meta.url), "utf8");
-  const inicio = html.lastIndexOf("@media (max-width: 1100px)");
-  const seguinte = html.indexOf("@media", inicio + 10);
-  const mobile = html.slice(inicio, seguinte === -1 ? undefined : seguinte);
-  assert.match(mobile, /\.col-historico/);
-  assert.doesNotMatch(mobile, /\.col-optional\s*\{\s*display:\s*none/);
-  assert.match(mobile, /\.tarifas td\.col-historico \.spark/);
+  const ui = readFileSync(new URL("../web/nasas-ui.js", import.meta.url), "utf8");
+  assert.match(html, /\.map\(cardTrecho\)/);
+  assert.match(ui, /deps\.cardTrecho/);
+  assert.match(html, /\.linha > \.col-historico \.spark/);
+  assert.doesNotMatch(html, /<table id="tabela"/);
   assert.match(html, /Lista completa/);
   assert.match(html, /Rotas agrupadas/);
   assert.match(html, /Calendário/);

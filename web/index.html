@@ -250,23 +250,7 @@ body {
       color: var(--muted);
     }
 
-.table-wrap {
-  flex: none;
-  min-height: 0;
-  overflow: visible;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
     table { width: 100%; border-collapse: collapse; }
-    .tarifas > thead th:first-child { border-top-left-radius: var(--radius); }
-    .tarifas > thead th:last-child { border-top-right-radius: var(--radius); }
-    .tarifas tr.linha { cursor: pointer; }
-    .tarifas tr.linha.aberta { background: #f7fbfa; }
-
-    :where(.tarifas > thead, .tarifas > tbody) > tr > :is(th, td) { padding: 10px 8px; }
-
     th, td {
       padding: 12px 14px;
       border-bottom: 1px solid var(--line);
@@ -287,22 +271,7 @@ body {
       text-transform: uppercase;
     }
 
-    th button {
-      all: unset;
-      display: block;
-      width: 100%;
-      cursor: pointer;
-      text-align: left;
-    }
-
     th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    th.num button { text-align: right; }
-
-    th button[data-dir="asc"]::after { content: " ↑"; }
-    th button[data-dir="desc"]::after { content: " ↓"; }
-
-    tbody tr.linha:hover td { background: #fbf8f3; }
-
     .rota { font-weight: 700; letter-spacing: 0.02em; }
     .nowrap { white-space: nowrap; }
 
@@ -351,8 +320,6 @@ body {
     }
 
     .ver[aria-expanded="true"]:hover { background: black; }
-
-    tr.detalhe > td { padding: 0; background: #f7f3ec; }
 
     .painel { padding: 16px 18px 18px; }
 
@@ -417,26 +384,25 @@ body {
   .page .cal-dia { padding: 4px 1px; text-align: center; border-radius: 7px; }
   .cal-preco span { display: block; }
   .page .cal-preco { font-size: clamp(9px, 2.7vw, 12px); letter-spacing: -.03em; }
-  .painel { padding: 10px 0; font-size: 13px; }
-  .painel th { letter-spacing: 0; }
-  .painel th, .painel td { padding: 6px 2px; white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
-  .painel .badge { white-space: normal; padding: 2px 4px; font-size: 10px; }
   .cal-popup .cal-popup-caixa { padding: 10px; }
   .barra-aba { flex-wrap: wrap; }
   .barra-aba .ordenar { width: 100%; }
   .barra-aba .ghost { margin-left: auto; }
 }
 
-@media (max-width: 1100px) {
-  .table-wrap { border: none; background: transparent; }
-  .tarifas { display: block; min-width: 0; }
-  .tarifas > thead { display: none; }
-  .tarifas > tbody {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-    gap: 12px;
+  .cal-popup-trecho { container-type: inline-size; }
+  @container (max-width: 620px) {
+    .painel { padding: 10px 0; font-size: 13px; }
+    .painel th { letter-spacing: 0; }
+    .painel th, .painel td { padding: 6px 2px; white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
+    .painel .badge { white-space: normal; padding: 2px 4px; font-size: 10px; }
   }
-  .tarifas tr.linha {
+  .tarifas { align-items: start; }
+  .tarifas .vazio { grid-column: 1 / -1; }
+  .trecho { min-width: 0; container-type: inline-size; }
+  .linha.aberta { background: #f7fbfa; }
+  .linha {
+    cursor: pointer;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas:
@@ -453,33 +419,28 @@ body {
     border-radius: var(--radius);
     background: var(--paper);
   }
-  .tarifas tr.linha > td { padding: 0; border: none; text-align: left; }
-  .tarifas tr.linha:hover td { background: transparent; }
-  .tarifas td[data-label="Rota"] { grid-area: rota; }
-  .tarifas td[data-label="Data"] { grid-area: data; color: var(--muted); font-size: 13px; }
-  .tarifas td[data-label="Monitorar"] { grid-area: vigia; justify-self: end; }
-  .tarifas td[data-label="Preço"] { grid-area: preco; font-size: 19px; font-weight: 700; }
-  .tarifas td[data-label="Variação"] { grid-area: variacao; font-size: 13px; }
-  .tarifas td[data-label="Situação"] { grid-area: situacao; justify-self: end; }
-  .tarifas td.col-historico { grid-area: spark; }
-  .tarifas td.col-historico .spark { width: 100%; height: 36px; }
-  .tarifas td[data-label="Mínimo"] { grid-area: minimo; }
-  .tarifas td[data-label="Máximo"] { grid-area: maximo; }
-  .tarifas td[data-label="Consultas"] { grid-area: consultas; }
-  .tarifas tr.linha > :is(.col-extremo, [data-label="Consultas"]) {
+  .linha > [data-label="Rota"] { grid-area: rota; }
+  .linha > [data-label="Data"] { grid-area: data; color: var(--muted); font-size: 13px; }
+  .linha > [data-label="Monitorar"] { grid-area: vigia; justify-self: end; }
+  .linha > [data-label="Preço"] { grid-area: preco; font-size: 19px; font-weight: 700; }
+  .linha > [data-label="Variação"] { grid-area: variacao; font-size: 13px; }
+  .linha > [data-label="Situação"] { grid-area: situacao; justify-self: end; }
+  .linha > .col-historico { grid-area: spark; }
+  .linha > .col-historico .spark { width: 100%; height: 36px; }
+  .linha > [data-label="Mínimo"] { grid-area: minimo; }
+  .linha > [data-label="Máximo"] { grid-area: maximo; }
+  .linha > [data-label="Consultas"] { grid-area: consultas; }
+  .linha > :is(.col-extremo, [data-label="Consultas"]) {
     border-top: 1px solid var(--line);
     padding-top: 8px;
     font-size: 12px;
   }
-  .tarifas :is(.col-extremo, [data-label="Consultas"])::before {
+  .linha > :is(.col-extremo, [data-label="Consultas"])::before {
     content: attr(data-label);
     display: block;
     color: var(--muted);
   }
-  .tarifas > tbody > tr:not(.linha) { grid-column: 1 / -1; min-width: 0; }
-  .tarifas tr.detalhe, .tarifas tr.detalhe > td { display: block; }
-  .tarifas tr.detalhe > td { padding: 8px; background: var(--paper); border-radius: var(--radius); }
-}
+  .detalhe { margin-top: 6px; padding: 8px; background: var(--paper); border-radius: var(--radius); }
 
     .abas {
       display: flex;
@@ -531,14 +492,16 @@ body {
       justify-content: space-between;
     }
     .barra-aba, .cal-nav { margin: 14px 0; }
-    @media (min-width: 1101px) { .ordem-compacta { display: none; } }
     .ordenar { display: flex; align-items: center; white-space: nowrap; font-size: 13px; color: var(--muted); }
     .ordenar select { min-width: 0; color: var(--ink); }
-    .cards, .monitoramentos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
-    .monitoramentos > :not([data-contexto="rotas"]) { grid-column: 1/-1; min-width: 0; }
+    .cards, .monitoramentos, .tarifas {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    }
+    .monitoramentos > [data-contexto="calendario"] { grid-column: 1/-1; min-width: 0; }
     @media (min-width: 1050px) {
-      .monitoramentos > [data-contexto="rotas"] + [data-contexto="calendario"],
-      .monitoramentos > [data-contexto="calendario"]:has(+ [data-contexto="rotas"]) { grid-column: span 2; }
+      .monitoramentos > [data-contexto="calendario"] { grid-column: span 2; }
     }
     .monitoramentos > div > .meta { margin: 6px 4px; text-wrap: balance; }
     .monitoramentos .meta span { white-space: nowrap; }
@@ -571,7 +534,7 @@ body {
     }
     button.vigia.ativo, button.vigia:hover { background: var(--teal-soft); color: var(--teal-dark); }
     button.vigia.ativo { transform: scale(1.04); }
-    .card:hover, .cal-dia:enabled:hover, .tarifas tr.linha:hover { box-shadow: var(--shadow); }
+    .card:hover, .cal-dia:enabled:hover, .linha:hover { box-shadow: var(--shadow); }
     :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
     .carregando::before, .tarifas[aria-busy] .vazio::before {
       content: "";
@@ -772,30 +735,12 @@ body {
     <p id="feedback" role="status" hidden></p>
 
     <div id="painel-lista" data-painel="lista">
-    <div class="barra-aba ordem-compacta">
-      <label class="ordenar">Ordenar por <select id="ordem-lista"></select></label>
-    </div>
-    <div class="table-wrap">
-      <table id="tabela" class="tarifas">
-        <thead>
-          <tr>
-            <th aria-sort="ascending" scope="col"><button type="button" data-sort="data">Data</button></th>
-            <th aria-sort="none" scope="col"><button type="button" data-sort="rota">Rota</button></th>
-            <th class="col-optional" scope="col">Histórico</th>
-            <th class="num" aria-sort="none" scope="col"><button type="button" data-sort="preco">Último preço</button></th>
-            <th class="num" aria-sort="none" scope="col"><button type="button" data-sort="variacao" title="Diferença para a análise anterior deste trecho">Variação</button></th>
-            <th class="num col-optional" aria-sort="none" scope="col"><button type="button" data-sort="minimo">Mínimo</button></th>
-            <th class="num col-optional" aria-sort="none" scope="col"><button type="button" data-sort="maximo">Máximo</button></th>
-            <th class="num" aria-sort="none" scope="col"><button type="button" data-sort="consultas">Consultas</button></th>
-            <th scope="col">Situação</th>
-            <th scope="col">Monitorar</th>
-          </tr>
-        </thead>
-        <tbody id="linhas">
-          <tr><td class="vazio" colspan="10">Lendo o CSV…</td></tr>
-        </tbody>
-      </table>
-    </div>
+      <div class="barra-aba">
+        <label class="ordenar">Ordenar por <select id="ordem-lista"></select></label>
+      </div>
+      <div id="linhas" class="tarifas">
+        <p class="vazio">Lendo o CSV…</p>
+      </div>
     </div>
     <div id="painel-rotas" data-painel="rotas" hidden></div>
     <div id="painel-calendario" data-painel="calendario" hidden></div>
@@ -831,7 +776,6 @@ body {
     const erro = document.querySelector("#erro");
     const recorte = document.querySelector("#recorte");
     const corpo = document.querySelector("#linhas");
-    const tabela = document.querySelector("#tabela");
 
     const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
     const inteiro = new Intl.NumberFormat("pt-BR");
@@ -897,16 +841,16 @@ body {
       return svg;
     }
 
-    function celula(texto, classe, rotulo) {
-      const td = document.createElement("td");
+    function celula(texto, classe, rotulo, tag = "td") {
+      const td = document.createElement(tag);
       if (classe) td.className = classe;
       if (rotulo) td.dataset.label = rotulo;
       td.textContent = texto;
       return td;
     }
 
-    function celulaDelta(valor) {
-      const td = document.createElement("td");
+    function celulaDelta(valor, tag = "td") {
+      const td = document.createElement(tag);
       td.className = `num nowrap delta delta-${classeDelta(valor)}`;
       td.dataset.label = "Variação";
       td.textContent = formatDelta(valor);
@@ -914,8 +858,8 @@ body {
       return td;
     }
 
-    function celulaBadge(situacao) {
-      const td = document.createElement("td");
+    function celulaBadge(situacao, tag = "td") {
+      const td = document.createElement(tag);
       td.dataset.label = "Situação";
       const badge = document.createElement("span");
       badge.className = `badge ${situacao}`;
@@ -924,46 +868,61 @@ body {
       return td;
     }
 
-    function criarLinha(trecho, repintar) {
-      const tr = document.createElement("tr");
+    function cardTrecho(trecho) {
+      const card = document.createElement("article");
+      card.className = "trecho";
+      const repintar = () => {
+        const novo = cardTrecho(trecho);
+        card.replaceWith(novo);
+        novo.querySelector(".linha").focus({ preventScroll: true });
+      };
+      const linha = document.createElement("div");
       const aberto = abertos.has(trecho);
-      tr.className = aberto ? "linha aberta" : "linha";
-      tr.tabIndex = 0;
-      tr.setAttribute("aria-expanded", aberto ? "true" : "false");
-      tr.setAttribute(
+      linha.className = aberto ? "linha aberta" : "linha";
+      linha.setAttribute("role", "button");
+      linha.tabIndex = 0;
+      linha.setAttribute("aria-expanded", aberto ? "true" : "false");
+      linha.setAttribute(
         "aria-label",
         `${aberto ? "Fechar" : "Abrir"} histórico de ${trecho.origem} para ${trecho.destino} em ${trecho.data_voo_label}`
       );
-      tr.addEventListener("click", () => alternar(trecho, repintar));
-      tr.addEventListener("keydown", (evento) => {
-        if (evento.target !== tr) return;
+      linha.addEventListener("click", () => alternar(trecho, repintar));
+      linha.addEventListener("keydown", (evento) => {
+        if (evento.target !== linha) return;
         if (evento.key !== "Enter" && evento.key !== " ") return;
         evento.preventDefault();
         alternar(trecho, repintar);
       });
 
-      const historico = document.createElement("td");
+      const historico = document.createElement("span");
       historico.className = "col-historico";
       historico.dataset.label = "Histórico";
       historico.append(criarSpark(trecho.precos));
 
-      const vigiaCelula = document.createElement("td");
+      const vigiaCelula = document.createElement("span");
       vigiaCelula.dataset.label = "Monitorar";
       if (window.NasAsasUI) vigiaCelula.append(NasAsasUI.botaoTrecho(trecho));
 
-      tr.append(
-        celula(trecho.data_voo_label, "nowrap", "Data"),
-        celula(`${trecho.origem} → ${trecho.destino}`, "rota nowrap", "Rota"),
+      linha.append(
+        celula(trecho.data_voo_label, "nowrap", "Data", "span"),
+        celula(`${trecho.origem} → ${trecho.destino}`, "rota nowrap", "Rota", "span"),
         historico,
-        celula(formatMoney(trecho.ultimo_preco), `num nowrap preco ${trecho.situacao}`, "Preço"),
-        celulaDelta(trecho.variacao),
-        celula(formatMoney(trecho.minimo), "num nowrap col-extremo", "Mínimo"),
-        celula(formatMoney(trecho.maximo), "num nowrap col-extremo", "Máximo"),
-        celula(inteiro.format(trecho.consultas), "num", "Consultas"),
-        celulaBadge(trecho.situacao),
+        celula(formatMoney(trecho.ultimo_preco), `num nowrap preco ${trecho.situacao}`, "Preço", "span"),
+        celulaDelta(trecho.variacao, "span"),
+        celula(formatMoney(trecho.minimo), "num nowrap col-extremo", "Mínimo", "span"),
+        celula(formatMoney(trecho.maximo), "num nowrap col-extremo", "Máximo", "span"),
+        celula(inteiro.format(trecho.consultas), "num", "Consultas", "span"),
+        celulaBadge(trecho.situacao, "span"),
         vigiaCelula
       );
-      return tr;
+      card.append(linha);
+      if (aberto) {
+        const detalhe = document.createElement("div");
+        detalhe.className = "detalhe";
+        detalhe.append(criarPainel(trecho));
+        card.append(detalhe);
+      }
+      return card;
     }
 
     function criarPainel(trecho) {
@@ -1019,16 +978,6 @@ body {
       return painel;
     }
 
-    function criarDetalhe(trecho) {
-      const tr = document.createElement("tr");
-      tr.className = "detalhe";
-      const td = document.createElement("td");
-      td.colSpan = 10;
-      td.append(criarPainel(trecho));
-      tr.append(td);
-      return tr;
-    }
-
     function comparar(a, b) {
       const valor = (trecho) => {
         if (ordem.chave === "data") return trecho.data_voo;
@@ -1049,50 +998,15 @@ body {
       return ordem.direcao === "asc" ? resultado : -resultado;
     }
 
-    function adicionarTrecho(alvo, trecho, repintar) {
-      alvo.append(criarLinha(trecho, repintar));
-      if (abertos.has(trecho)) alvo.append(criarDetalhe(trecho));
-    }
-
-    function tabelaTrecho(trecho) {
-      const caixa = document.createElement("div");
-      caixa.className = "table-wrap";
-      const tabelaItem = tabela.cloneNode(false);
-      tabelaItem.removeAttribute("id");
-      tabelaItem.removeAttribute("aria-busy");
-      const topo = tabela.tHead.cloneNode(true);
-      for (const th of topo.querySelectorAll("th")) {
-        th.removeAttribute("aria-sort");
-        th.textContent = th.textContent;
-      }
-      tabelaItem.append(topo);
-      const linhas = tabelaItem.createTBody();
-      function repintar() {
-        linhas.replaceChildren();
-        adicionarTrecho(linhas, trecho, repintar);
-      }
-      repintar();
-      caixa.append(tabelaItem);
-      return caixa;
-    }
-
     function renderizar() {
-      const fragmento = document.createDocumentFragment();
-      const ordenados = [...trechos].sort(comparar);
-      if (!ordenados.length) {
-        const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 10;
-        td.className = "vazio";
-        td.textContent = "Nenhum trecho encontrado com esses filtros.";
-        tr.append(td);
-        fragmento.append(tr);
-      } else {
-        for (const trecho of ordenados) {
-          adicionarTrecho(fragmento, trecho, renderizar);
-        }
+      if (!trechos.length) {
+        const vazio = document.createElement("p");
+        vazio.className = "vazio";
+        vazio.textContent = "Nenhum trecho encontrado com esses filtros.";
+        corpo.replaceChildren(vazio);
+        return;
       }
-      corpo.replaceChildren(fragmento);
+      corpo.replaceChildren(...[...trechos].sort(comparar).map(cardTrecho));
     }
 
     async function carregarObservacoes(trecho) {
@@ -1134,21 +1048,8 @@ body {
     ordemLista.addEventListener("change", () => {
       const [chave, direcao] = ordemLista.value.split("-");
       ordem = { chave, direcao };
-      atualizarIndicadorOrdem();
       renderizar();
     });
-
-    function atualizarIndicadorOrdem() {
-      ordemLista.value = `${ordem.chave}-${ordem.direcao}`;
-      document.querySelectorAll("th button[data-sort]").forEach((botao) => {
-        const ativo = botao.dataset.sort === ordem.chave;
-        botao.dataset.dir = ativo ? ordem.direcao : "";
-        botao.closest("th").setAttribute(
-          "aria-sort",
-          ativo ? (ordem.direcao === "asc" ? "ascending" : "descending") : "none"
-        );
-      });
-    }
 
     function preencherSelect(select, valores, placeholder) {
       const atual = select.value;
@@ -1263,7 +1164,7 @@ body {
       }
       mostrarErro("");
       consultarButton.disabled = true;
-      tabela.setAttribute("aria-busy", "true");
+      corpo.setAttribute("aria-busy", "true");
       try {
         const resposta = await fetch(`/api/historico?${parametros().toString()}`, { cache: "no-store" });
         const payload = await lerJson(resposta);
@@ -1292,26 +1193,20 @@ body {
       } finally {
         if (id === pedido) {
           consultarButton.disabled = false;
-          tabela.removeAttribute("aria-busy");
+          corpo.removeAttribute("aria-busy");
         }
       }
     }
 
-    document.querySelectorAll("th button[data-sort]").forEach((botao) => {
+    const camposOrdem = {
+      data: "Data", rota: "Rota", preco: "Último preço", variacao: "Variação",
+      minimo: "Mínimo", maximo: "Máximo", consultas: "Consultas",
+    };
+    for (const [chave, titulo] of Object.entries(camposOrdem)) {
       for (const [direcao, nome] of [["asc", "crescente"], ["desc", "decrescente"]]) {
-        ordemLista.add(new Option(`${botao.textContent} · ${nome}`, `${botao.dataset.sort}-${direcao}`));
+        ordemLista.add(new Option(`${titulo} · ${nome}`, `${chave}-${direcao}`));
       }
-      botao.addEventListener("click", () => {
-        const chave = botao.dataset.sort;
-        if (ordem.chave === chave) ordem.direcao = ordem.direcao === "asc" ? "desc" : "asc";
-        else {
-          ordem.chave = chave;
-          ordem.direcao = chave === "data" || chave === "rota" ? "asc" : "desc";
-        }
-        atualizarIndicadorOrdem();
-        renderizar();
-      });
-    });
+    }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -1348,14 +1243,13 @@ body {
     });
 
     atualizarResumoSituacao();
-    atualizarIndicadorOrdem();
     if (window.NasAsasUI) {
       NasAsasUI.iniciar({
         formatMoney,
         formatIsoDate,
         criarSpark,
         getTrechos: () => trechos,
-        tabelaTrecho,
+        cardTrecho,
         formatDelta,
         classeDelta,
         async buscarMonitorados(itens) {
